@@ -52,6 +52,17 @@ const publicPages = [
     changeFrequency: "weekly",
     priority: 1.0,
   },
+  // Accueils des univers (le portail « / » les présente tous les deux).
+  {
+    path: "/women",
+    changeFrequency: "weekly",
+    priority: 1.0,
+  },
+  {
+    path: "/40plus",
+    changeFrequency: "weekly",
+    priority: 0.9,
+  },
   {
     path: "/tarifs",
     changeFrequency: "weekly",

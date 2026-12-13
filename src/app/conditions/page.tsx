@@ -6,7 +6,7 @@
  * Conditions générales d'utilisation.
  *
  * Le contenu décrit le fonctionnement réel du site (accès réservé aux femmes
- * de 28 ans et plus, vérification d'identité, offres et prix repris de
+ * majeures (18 ans et plus), vérification d'identité, offres et prix repris de
  * PUBLIC_PLANS, modération, suppression de compte). Texte juridique : à faire
  * relire avant toute modification de fond.
  */
@@ -82,11 +82,11 @@ const SECTIONS: Section[] = [
     short: "Accès au service",
     title: "Accès au service",
     icon: UserCheck,
-    summary: "SferaLuna est réservé aux femmes de 28 ans et plus. Tu t’engages à fournir des informations exactes et à maintenir un compte à jour.",
+    summary: "SferaLuna Women est réservé aux femmes majeures, de 18 ans et plus. Tu t’engages à fournir des informations exactes et à maintenir un compte à jour.",
     details: (
       <Ul
         items={[
-          "L’inscription est réservée aux femmes âgées de 28 ans et plus.",
+          "L’inscription est réservée aux femmes majeures, âgées de 18 ans et plus.",
           "Une vérification d’identité (pièce d’identité et selfie, réalisée par Stripe Identity) est demandée pour accéder à ton compte.",
           "Tu peux aussi faire vérifier tes photos par un selfie pris en direct : c’est facultatif et soumis à ton consentement.",
           "Un seul compte par personne. Tes identifiants sont personnels : ne les partage pas.",
@@ -211,7 +211,7 @@ const SECTIONS: Section[] = [
 ];
 
 const KEY_POINTS: { icon?: LucideIcon; badge?: string; text: string }[] = [
-  { badge: "28+", text: "Réservé aux femmes de 28 ans et plus" },
+  { badge: "18+", text: "Réservé aux femmes majeures" },
   { icon: ShieldCheck, text: "Respect et bienveillance obligatoires" },
   { icon: Crown, text: "Abonnements clairs et sans engagement" },
   { icon: UsersRound, text: "Une communauté vérifiée et modérée" },

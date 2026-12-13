@@ -62,6 +62,7 @@ import {
   ChevronRight,
   Star,
   Flag,
+  Globe,
 } from "lucide-react";
 import Link from "next/link";
 import ReportModal from "@/components/ReportModal";
@@ -78,6 +79,7 @@ import PreferencesPanel from "@/components/account/PreferencesPanel";
 import PremiumPanel from "@/components/account/PremiumPanel";
 import SecurityPanel from "@/components/account/SecurityPanel";
 import InteractionsPanel from "@/components/account/InteractionsPanel";
+import UniversesPanel from "@/components/account/UniversesPanel";
 
 // ─────────────────────────────────────────────
 // Types
@@ -113,7 +115,8 @@ type TabId =
   | "preferences"
   | "premium"
   | "securite"
-  | "connexions";
+  | "connexions"
+  | "univers";
 
 interface LunaUser {
   _id?: string;
@@ -366,6 +369,7 @@ const tabs: { id: TabId; label: string; emoji: string; icon: ElementType }[] = [
   { id: "preferences", label: "Préférences", emoji: "💫", icon: Heart },
   { id: "premium", label: "Premium", emoji: "👑", icon: Crown },
   { id: "securite", label: "Sécurité", emoji: "🔒", icon: Shield },
+  { id: "univers", label: "Mes univers", emoji: "🌗", icon: Globe },
 ];
 
 /** Titre + sous-titre affichés au-dessus de chaque section du compte. */
@@ -376,6 +380,7 @@ const sectionMeta: Record<TabId, { title: string; subtitle: string }> = {
   preferences: { title: "Préférences", subtitle: "Tes intentions, ton orientation et la visibilité de ton profil." },
   premium: { title: "Premium", subtitle: "Ton offre, tes avantages et la gestion de ton abonnement." },
   securite: { title: "Sécurité", subtitle: "Vérification d’identité, connexion et confidentialité." },
+  univers: { title: "Mes univers", subtitle: "Les univers SferaLuna que tu rejoins." },
 };
 
 // ─────────────────────────────────────────────
@@ -1252,6 +1257,8 @@ function MonCompteContent() {
                   />
                 ) : activeTab === "premium" ? (
                   <PremiumPanel user={user} active={premiumActive} onChanged={fetchProfile} onHome={() => navigateTab("dashboard")} />
+                ) : activeTab === "univers" ? (
+                  <UniversesPanel onHome={() => navigateTab("dashboard")} />
                 ) : activeTab === "securite" ? (
                   <SecurityPanel user={user} onHome={() => navigateTab("dashboard")} onOpenTab={navigateTab} />
                 ) : (

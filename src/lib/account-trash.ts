@@ -36,6 +36,9 @@ import { Testimonial } from "@/models/Testimonial";
 import { User } from "@/models/User";
 import { VibePlan } from "@/models/VibePlan";
 import { VibePost } from "@/models/VibePost";
+import { UniverseMembership } from "@/models/UniverseMembership";
+import { UniverseProfile } from "@/models/UniverseProfile";
+import { Entitlement } from "@/models/Entitlement";
 
 type Raw = Record<string, unknown>;
 // Les modèles ont chacun leur type de document : on ne manipule ici que leur collection brute.
@@ -63,6 +66,10 @@ function relatedSources(userId: Types.ObjectId, matchIds: Types.ObjectId[]): { k
     { kind: "JournalEntry", model: JournalEntry, filter: { userId } },
     { kind: "Boost", model: Boost, filter: { userId } },
     { kind: "Testimonial", model: Testimonial, filter: { userId } },
+    // Univers (40+) : mis en corbeille et restaurés avec le compte.
+    { kind: "UniverseMembership", model: UniverseMembership, filter: { userId } },
+    { kind: "UniverseProfile", model: UniverseProfile, filter: { userId } },
+    { kind: "Entitlement", model: Entitlement, filter: { userId } },
   ];
 }
 
@@ -78,6 +85,9 @@ const MODELS: Record<string, AnyModel> = {
   JournalEntry,
   Boost,
   Testimonial,
+  UniverseMembership,
+  UniverseProfile,
+  Entitlement,
 };
 
 /** Insère en ignorant les doublons (restauration relancée après une interruption). */

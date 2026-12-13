@@ -19,6 +19,7 @@ import { authOptions } from "../../auth/[...nextauth]/route";
  * src/lib/subscription/subscription-check.ts
  */
 import { SubscriptionChecker } from "@/lib/subscription/subscription-check";
+import { WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE } from "@/lib/universe/config";
 
 /**
  * Route profil connecté.
@@ -57,7 +58,7 @@ const profileUpdateSchema = z.object({
 
   age: z.coerce
     .number()
-    .min(28, "Vous devez avoir au moins 28 ans")
+    .min(WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE)
     .max(120, "Âge invalide")
     .optional(),
 

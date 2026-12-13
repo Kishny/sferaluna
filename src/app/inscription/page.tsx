@@ -56,6 +56,7 @@ import {
   UsersRound,
   Zap,
 } from "lucide-react";
+import { WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE } from "@/lib/universe/config";
 
 /**
  * Helper pour rendre un champ texte optionnel.
@@ -94,7 +95,7 @@ const formSchema = z.object({
     .number({
       message: "L'âge est obligatoire",
     })
-    .min(28, "Vous devez avoir au moins 28 ans")
+    .min(WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE)
     .max(120, "Âge invalide"),
 
   orientation: z.string().min(1, "Veuillez sélectionner votre orientation"),

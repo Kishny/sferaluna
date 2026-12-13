@@ -152,7 +152,7 @@ export async function GET() {
         {
           $bucket: {
             groupBy: "$age",
-            boundaries: [28, 35, 45, 55, 200],
+            boundaries: [18, 28, 35, 45, 55, 200],
             default: "autre",
             output: { count: { $sum: 1 } },
           },
@@ -241,6 +241,7 @@ export async function GET() {
 
     // --- Répartition par âge ---
     const ageLabels: Record<string, string> = {
+      "18": "18–27 ans",
       "28": "28–34 ans",
       "35": "35–44 ans",
       "45": "45–54 ans",
@@ -251,7 +252,7 @@ export async function GET() {
       ageMap.set(String(b._id), b.count);
     }
     const ageTotal = [...ageMap.values()].reduce((a, b) => a + b, 0);
-    const ageDistribution = ["28", "35", "45", "55"].map((k) => {
+    const ageDistribution = ["18", "28", "35", "45", "55"].map((k) => {
       const count = ageMap.get(k) ?? 0;
       return {
         label: ageLabels[k],

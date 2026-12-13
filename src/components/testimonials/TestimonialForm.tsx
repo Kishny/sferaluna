@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle, MessageSquarePlus } from "lucide-react";
 import StarRating from "./StarRating";
+import { WOMEN_MIN_AGE } from "@/lib/universe/config";
 
 export interface TestimonialFormInitial {
   content?: string;
@@ -138,7 +139,7 @@ export default function TestimonialForm({
           onChange={(event) => setAge(event.target.value)}
           placeholder="Âge (optionnel)"
           aria-label="Âge (optionnel)"
-          min={28}
+          min={WOMEN_MIN_AGE}
           max={99}
           className="h-11 w-full rounded-xl border border-violet-300/20 bg-white/[0.05] px-3 text-sm text-white placeholder:text-white/40 outline-none focus:border-fuchsia-300/60 sm:w-52 sm:px-4"
         />

@@ -13,6 +13,7 @@ import {
   publicProfile,
   relationStatus,
 } from "@/lib/explorer-server";
+import { WOMEN_MIN_AGE } from "@/lib/universe/config";
 
 /**
  * GET /api/explorer/selection
@@ -53,7 +54,7 @@ export async function GET() {
       const candidates = await User.find(
         discoverableQuery(viewer, {
           _id: { $ne: viewer._id, $nin: [...viewer.hiddenIds, ...liked] },
-          age: { $gte: 28 },
+          age: { $gte: WOMEN_MIN_AGE },
         })
       )
         .select("_id age localisation departement interets intentions lastLoginAt image")

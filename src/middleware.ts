@@ -29,6 +29,9 @@ const PROTECTED_PREFIXES = [
   "/vibeplanner",
   "/connaissance",
   "/admin",
+  // Espace membre et inscription SferaLuna 40+ (web)
+  "/40plus/app",
+  "/40plus/inscription",
 ];
 
 function isProtected(pathname: string) {
@@ -115,5 +118,7 @@ export const config = {
     "/vibementor/:path*",
     "/vibeplanner/:path*",
     "/admin/:path*",
+    "/40plus/app/:path*",
+    "/40plus/inscription/:path*",
   ],
 };

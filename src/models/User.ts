@@ -1,6 +1,7 @@
 // src/models/User.ts
 
 import mongoose, { Schema, Document, Model, models } from "mongoose";
+import { WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE } from "../lib/universe/config";
 
 /**
  * Providers d'authentification autorisés.
@@ -160,6 +161,12 @@ export interface IUser extends Document {
   identityVerified: boolean;
   identityVerificationStatus: IdentityVerificationStatus;
   stripeVerificationSessionId?: string | null;
+
+  // Date de naissance (univers 40+) — lue sur la vérification d'identité.
+  // select: false : jamais renvoyée au client sans demande explicite.
+  birthDate?: Date | null;
+  birthDateSource?: "identity" | null;
+  birthDateVerifiedAt?: Date | null;
 
   // Vérification des photos (selfie vivant ↔ photos du profil)
   photoVerified: boolean;
@@ -365,12 +372,12 @@ const UserSchema = new Schema<IUser>(
     /**
      * Âge de l'utilisateur.
      *
-     * SferaLuna vise les femmes de 28 ans et plus.
-     * On aligne donc MongoDB avec la validation frontend.
+     * Âge minimum de l'univers Women (18 ans), défini dans lib/universe/config.
+     * Aligné avec les validations frontend et API.
      */
     age: {
       type: Number,
-      min: [28, "Vous devez avoir au moins 28 ans."],
+      min: [WOMEN_MIN_AGE, `${WOMEN_MIN_AGE_MESSAGE}.`],
       max: [120, "Âge invalide."],
       default: undefined,
     },
@@ -759,6 +766,26 @@ const UserSchema = new Schema<IUser>(
       type: String,
       default: null,
       trim: true,
+    },
+
+    /**
+     * Date de naissance vérifiée (Stripe Identity), utilisée pour
+     * l'éligibilité aux univers soumis à un âge vérifié (40+).
+     * Renseignée uniquement quand la personne demande à rejoindre 40+.
+     * Aucune donnée Women existante n'est modifiée.
+     */
+    birthDate: {
+      type: Date,
+      select: false,
+    },
+    birthDateSource: {
+      type: String,
+      enum: ["identity"],
+      select: false,
+    },
+    birthDateVerifiedAt: {
+      type: Date,
+      select: false,
     },
 
     /**

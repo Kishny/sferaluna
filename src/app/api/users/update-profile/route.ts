@@ -9,6 +9,7 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { authOptions } from "../../auth/[...nextauth]/route";
 import { SubscriptionChecker } from "@/lib/subscription/subscription-check";
+import { WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE } from "@/lib/universe/config";
 
 /**
  * Route de finalisation du profil après inscription.
@@ -49,7 +50,7 @@ const updateProfileSchema = z.object({
 
   age: z.coerce
     .number()
-    .min(28, "Vous devez avoir au moins 28 ans")
+    .min(WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE)
     .max(120, "Âge invalide")
     .optional(),
 

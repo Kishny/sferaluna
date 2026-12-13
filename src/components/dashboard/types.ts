@@ -12,7 +12,8 @@ export type DashboardTabId =
   | "preferences"
   | "premium"
   | "securite"
-  | "connexions";
+  | "connexions"
+  | "univers";
 
 export type DashboardPlan =
   | "free"

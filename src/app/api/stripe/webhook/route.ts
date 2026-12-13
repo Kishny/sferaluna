@@ -5,6 +5,7 @@ import Stripe from "stripe";
 
 import { stripe } from "@/lib/stripe";
 import { connectDB } from "@/lib/db";
+import { recordVerifiedBirthDate } from "@/lib/universe/birthdate";
 import { User, type SubscriptionStatus, type UserPlan } from "@/models/User";
 import {
   sendPaymentSuccessEmail,
@@ -597,6 +598,10 @@ export async function POST(req: NextRequest) {
           userId,
           verificationSessionId: verificationSession.id,
         });
+
+        // SferaLuna 40+ : la date de naissance vérifiée n'est lisible que
+        // 48 h après la vérification. Ne bloque jamais le webhook.
+        await recordVerifiedBirthDate(userId, verificationSession.id);
 
         break;
       }

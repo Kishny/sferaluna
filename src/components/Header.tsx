@@ -4,7 +4,7 @@
  * Header public SferaLuna.
  *
  * Navigation volontairement minimale :
- *   Découvrir · Fonctionnalités · Sécurité · Tarifs
+ *   Women · 40+ · Fonctionnalités · Sécurité · Tarifs
  * puis Connexion + « Créer mon profil » (ou, connectée : cloche,
  * « Explorer librement » et menu du compte).
  *
@@ -36,7 +36,8 @@ import {
 } from 'lucide-react';
 
 const NAV = [
-  { href: '/', label: 'Découvrir' },
+  { href: '/women', label: 'Women' },
+  { href: '/40plus', label: '40+' },
   { href: '/fonctionnalites', label: 'Fonctionnalités' },
   { href: '/securite', label: 'Sécurité' },
   { href: '/tarifs', label: 'Tarifs' },
@@ -71,9 +72,40 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notifCount, setNotifCount] = useState(0);
+  /** Univers du compte connecté : adapte les raccourcis (Women, 40+). */
+  const [universes, setUniverses] = useState<{ women: boolean; forty: boolean } | null>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
   // Scroll : header plus opaque + bouton "remonter".
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setUniverses(null);
+      return;
+    }
+    fetch('/api/universes', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const list: { id: string; member: boolean; status: string | null }[] = data?.universes ?? [];
+        const has = (id: string) => list.some((u) => u.id === id && (u.member || u.status === 'paused'));
+        setUniverses({ women: has('women'), forty: has('40plus') });
+      })
+      .catch(() => {});
+  }, [isLoggedIn]);
+
+  /** Compte membre de 40+ uniquement : pas de raccourcis vers l'espace Women. */
+  const fortyOnly = Boolean(universes?.forty && !universes.women);
+  const accountLinks = fortyOnly
+    ? [
+        { href: '/40plus/app', label: 'Mon espace 40+', icon: LayoutDashboard },
+        { href: '/40plus/app/parametres', label: 'Paramètres 40+', icon: Crown },
+      ]
+    : [
+        { href: '/mon-compte', label: 'Mon tableau de bord', icon: LayoutDashboard },
+        { href: '/matches', label: 'Mes messages', icon: MessageSquareText },
+        { href: '/mon-compte?tab=premium', label: 'Mon abonnement', icon: Crown },
+        ...(universes?.forty ? [{ href: '/40plus/app', label: 'Mon espace 40+', icon: Moon }] : []),
+      ];
+
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 12);
@@ -239,7 +271,7 @@ export default function Header() {
               <span className="h-10 w-28 animate-pulse rounded-full bg-white/5" />
             ) : isLoggedIn ? (
               <>
-                <Link
+                {!fortyOnly && <Link
                   href="/mon-compte?tab=connexions"
                   className="relative flex h-10 w-10 items-center justify-center rounded-full border border-violet-300/20 bg-white/[0.04] text-white/80 transition hover:border-violet-300/40 hover:text-white"
                   aria-label={`Notifications${notifCount ? ` (${notifCount})` : ''}`}
@@ -250,14 +282,14 @@ export default function Header() {
                       {notifCount > 9 ? '9+' : notifCount}
                     </span>
                   )}
-                </Link>
+                </Link>}
 
                 <Link
-                  href="/explorer"
+                  href={fortyOnly ? '/40plus/app' : '/explorer'}
                   className="hidden h-11 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-violet-600 px-5 text-sm font-semibold text-white shadow-[0_8px_28px_-8px_rgba(217,70,239,0.8)] ring-1 ring-fuchsia-300/40 transition hover:brightness-110 xl:inline-flex"
                 >
                   <Compass className="h-4 w-4" />
-                  Explorer
+                  {fortyOnly ? 'Mon espace 40+' : 'Explorer'}
                 </Link>
 
                 <div ref={userMenuRef} className="relative hidden md:block">
@@ -289,11 +321,7 @@ export default function Header() {
                         className="absolute right-0 top-[calc(100%+10px)] w-60 rounded-2xl border border-violet-300/15 bg-[#1a0c38]/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl"
                       >
                         <p className="truncate px-3 pb-2 pt-1.5 text-sm font-semibold text-white">{userName}</p>
-                        {[
-                          { href: '/mon-compte', label: 'Mon tableau de bord', icon: LayoutDashboard },
-                          { href: '/matches', label: 'Mes messages', icon: MessageSquareText },
-                          { href: '/mon-compte?tab=premium', label: 'Mon abonnement', icon: Crown },
-                        ].map((item) => (
+                        {accountLinks.map((item) => (
                           <Link
                             key={item.href}
                             href={item.href}
@@ -393,17 +421,27 @@ export default function Header() {
                 {isLoggedIn ? (
                   <>
                     <Link
-                      href="/explorer"
+                      href={fortyOnly ? '/40plus/app' : '/explorer'}
                       className="flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-violet-600 text-sm font-semibold text-white"
                     >
-                      <Compass className="h-4 w-4" /> Explorer
+                      <Compass className="h-4 w-4" /> {fortyOnly ? 'Mon espace 40+' : 'Explorer'}
                     </Link>
-                    <Link
-                      href="/mon-compte"
-                      className="flex h-12 items-center justify-center gap-2 rounded-full border border-violet-300/30 text-sm font-medium text-white"
-                    >
-                      <LayoutDashboard className="h-4 w-4" /> Mon tableau de bord
-                    </Link>
+                    {!fortyOnly && (
+                      <Link
+                        href="/mon-compte"
+                        className="flex h-12 items-center justify-center gap-2 rounded-full border border-violet-300/30 text-sm font-medium text-white"
+                      >
+                        <LayoutDashboard className="h-4 w-4" /> Mon tableau de bord
+                      </Link>
+                    )}
+                    {universes?.forty && !fortyOnly && (
+                      <Link
+                        href="/40plus/app"
+                        className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#B78A63]/50 text-sm font-medium text-[#F4EAE3]"
+                      >
+                        <Moon className="h-4 w-4" /> Mon espace 40+
+                      </Link>
+                    )}
                     <button
                       type="button"
                       onClick={handleLogout}

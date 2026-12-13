@@ -633,6 +633,7 @@ export default function AdminPage() {
   const [search, setSearch] = useState("");
   const [planFilter, setPlanFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [universeFilter, setUniverseFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalUsers, setTotalUsers] = useState(0);
@@ -696,6 +697,7 @@ export default function AdminPage() {
         ...(search.length >= 2 && { search }),
         ...(planFilter !== "all" && { plan: planFilter }),
         ...(statusFilter !== "all" && { status: statusFilter }),
+        ...(universeFilter !== "all" && { universe: universeFilter }),
       });
 
       const res = await fetch(`/api/admin/users?${params}`, {
@@ -714,7 +716,7 @@ export default function AdminPage() {
     } finally {
       setIsLoadingUsers(false);
     }
-  }, [page, search, planFilter, statusFilter]);
+  }, [page, search, planFilter, statusFilter, universeFilter]);
 
   const fetchReports = useCallback(async () => {
     setIsLoadingReports(true);
@@ -855,7 +857,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [search, planFilter, statusFilter]);
+  }, [search, planFilter, statusFilter, universeFilter]);
 
   const handleRefresh = () => {
     fetchStats();
@@ -1762,6 +1764,16 @@ export default function AdminPage() {
                   <option value="trialing">Essai</option>
                   <option value="inactive">Inactif</option>
                   <option value="canceled">Annulé</option>
+                </select>
+
+                <select
+                  value={universeFilter}
+                  onChange={(e) => setUniverseFilter(e.target.value)}
+                  aria-label="Filtrer par univers"
+                  className="rounded-xl border border-white/10 bg-[#241447] px-3 py-2 text-sm text-white focus:outline-none"
+                >
+                  <option value="all">Tous les univers</option>
+                  <option value="40plus">Membres 40+</option>
                 </select>
               </div>
 

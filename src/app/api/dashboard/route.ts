@@ -14,6 +14,7 @@ import { LunaEvent } from "@/models/LunaEvent";
 import { Like } from "@/models/Like";
 import { SUBSCRIPTION_PLANS, normalizePlanId } from "@/lib/subscription/config";
 import { getDepartementNom } from "@/lib/locations";
+import { WOMEN_MIN_AGE } from "@/lib/universe/config";
 
 /**
  * GET /api/dashboard
@@ -240,7 +241,7 @@ export async function GET() {
       consentement: true,
       banned: { $ne: true },
       role: { $ne: "admin" },
-      age: { $gte: 28 },
+      age: { $gte: WOMEN_MIN_AGE },
       visibilite: premiumActive ? { $in: ["public", "premium"] } : { $in: ["public"] },
     };
 

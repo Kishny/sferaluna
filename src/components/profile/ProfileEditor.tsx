@@ -67,6 +67,7 @@ import {
 } from "@/lib/compatibility";
 import { DEPARTEMENTS, getDepartementNom } from "@/lib/locations";
 import { MAX_PROFILE_PHOTOS } from "@/lib/media-limits";
+import { WOMEN_MIN_AGE } from "@/lib/universe/config";
 
 // ─────────────────────────────────────────────
 // Types
@@ -713,7 +714,7 @@ function InfosCard({
       icon: Cake,
       label: "Âge",
       value: user.age ? `${user.age} ans` : "",
-      input: <input type="number" min={28} max={99} value={user.age || ""} onChange={(e) => updateDraft("age", Number(e.target.value) || undefined)} className="input-luna py-2 text-sm" />,
+      input: <input type="number" min={WOMEN_MIN_AGE} max={99} value={user.age || ""} onChange={(e) => updateDraft("age", Number(e.target.value) || undefined)} className="input-luna py-2 text-sm" />,
     },
     {
       icon: MapPin,

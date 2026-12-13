@@ -53,6 +53,9 @@ export default function robots(): MetadataRoute.Robots {
           "/profil/",
           "/auth",
           "/auth/",
+          // Espace membre et inscription SferaLuna 40+
+          "/40plus/app",
+          "/40plus/inscription",
         ],
       },
     ],

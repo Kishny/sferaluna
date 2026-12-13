@@ -8,6 +8,7 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { Like } from "@/models/Like";
+import { WOMEN_MIN_AGE } from "@/lib/universe/config";
 
 /**
  * GET /api/profiles
@@ -96,13 +97,12 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
 
     /**
-     * SferaLuna vise 28+.
-     * On met donc 28 par défaut.
+     * Âge minimum de l'univers Women (lib/universe/config).
      */
-    const ageMin = parsePositiveInt(searchParams.get("age_min"), 28);
+    const ageMin = parsePositiveInt(searchParams.get("age_min"), WOMEN_MIN_AGE);
     const ageMax = parsePositiveInt(searchParams.get("age_max"), 120);
 
-    const safeAgeMin = Math.max(28, Math.min(ageMin, 120));
+    const safeAgeMin = Math.max(WOMEN_MIN_AGE, Math.min(ageMin, 120));
     const safeAgeMax = Math.max(safeAgeMin, Math.min(ageMax, 120));
 
     const intentionsParam = searchParams.get("intentions");

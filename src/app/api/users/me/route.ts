@@ -23,6 +23,9 @@ import { VibePost } from '@/models/VibePost';
 import { CommunityPost } from '@/models/CommunityPost';
 import { MentorPost } from '@/models/MentorPost';
 import { JournalEntry } from '@/models/JournalEntry';
+import { UniverseMembership } from '@/models/UniverseMembership';
+import { UniverseProfile } from '@/models/UniverseProfile';
+import { Entitlement } from '@/models/Entitlement';
 import { stripe } from '@/lib/stripe';
 import { v2 as cloudinary } from 'cloudinary';
 
@@ -97,6 +100,10 @@ export async function DELETE() {
     MentorPost.deleteMany({ userId }),
     JournalEntry.deleteMany({ userId }),
     PhotoVerification.deleteMany({ userId }),
+    // Univers (40+) : adhésions, profils et droits propres à chaque univers.
+    UniverseMembership.deleteMany({ userId }),
+    UniverseProfile.deleteMany({ userId }),
+    Entitlement.deleteMany({ userId }),
   ]);
 
   // ── 4. Supprimer le document User ─────────────────────────────────────────

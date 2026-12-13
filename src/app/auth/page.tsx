@@ -84,6 +84,83 @@ function SocialButtons({
 }
 
 // ─────────────────────────────────────────────
+// Choix de l'univers à l'inscription
+// ─────────────────────────────────────────────
+
+type UniverseChoice = "women" | "40plus";
+
+/** Intention d'inscription conservée pendant un aller-retour Google / Apple. */
+const INTENT_KEY = "sl_universe_intent";
+/** Valable 30 minutes : une inscription abandonnée n'influence pas une connexion ultérieure. */
+const INTENT_TTL_MS = 30 * 60 * 1000;
+function readIntent(): UniverseChoice | null {
+  try {
+    const raw = window.localStorage.getItem(INTENT_KEY);
+    if (!raw) return null;
+    const { v, at } = JSON.parse(raw) as { v?: string; at?: number };
+    if (!at || Date.now() - at > INTENT_TTL_MS) return null;
+    return v === "40plus" || v === "women" ? v : null;
+  } catch {
+    return null;
+  }
+}
+function writeIntent(v: UniverseChoice | null) {
+  try {
+    if (v) window.localStorage.setItem(INTENT_KEY, JSON.stringify({ v, at: Date.now() }));
+    else window.localStorage.removeItem(INTENT_KEY);
+  } catch {
+    /* stockage indisponible : on garde le choix en mémoire seulement */
+  }
+}
+
+const UNIVERSE_CHOICES: { id: UniverseChoice; name: string; text: string }[] = [
+  { id: "women", name: "SferaLuna Women", text: "Rencontres entre femmes, dès 18 ans" },
+  { id: "40plus", name: "SferaLuna 40+", text: "Tous genres et orientations, dès 40 ans" },
+];
+
+function UniversePicker({ value, onChange }: { value: UniverseChoice; onChange: (v: UniverseChoice) => void }) {
+  return (
+    <fieldset className="mt-6">
+      <legend className="text-[15px] font-medium text-white">Choisissez votre univers</legend>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2" role="radiogroup">
+        {UNIVERSE_CHOICES.map((u) => {
+          const active = value === u.id;
+          const forty = u.id === "40plus";
+          return (
+            <label
+              key={u.id}
+              className={cn(
+                "flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition focus-within:ring-2",
+                forty ? "focus-within:ring-[#B78A63]" : "focus-within:ring-fuchsia-400",
+                active
+                  ? forty
+                    ? "border-[#B78A63] bg-[#291529]"
+                    : "border-fuchsia-400/80 bg-fuchsia-500/10"
+                  : "border-violet-300/20 bg-white/[0.03] hover:border-violet-300/40"
+              )}
+            >
+              <input
+                type="radio"
+                name="univers"
+                value={u.id}
+                checked={active}
+                onChange={() => onChange(u.id)}
+                className={cn("mt-1 h-4 w-4 shrink-0", forty ? "accent-[#B78A63]" : "accent-fuchsia-500")}
+              />
+              <span>
+                <span className={cn("block font-semibold", forty ? "text-[#F4EAE3]" : "text-white")}>{u.name}</span>
+                <span className={cn("block text-sm", forty ? "text-[#F4EAE3]/70" : "text-white/65")}>{u.text}</span>
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-xs text-white/50">Vous pourrez rejoindre l’autre univers plus tard, si vous y êtes éligible.</p>
+    </fieldset>
+  );
+}
+
+// ─────────────────────────────────────────────
 // Page
 // ─────────────────────────────────────────────
 
@@ -93,6 +170,7 @@ function AuthContent() {
   const { data: session, status } = useSession();
 
   const mode = searchParams.get("mode");
+  const universeParam = searchParams.get("univers");
   const oauthError = searchParams.get("error");
   const oauthErrorMessage = oauthError ? OAUTH_ERRORS[oauthError] ?? OAUTH_ERRORS.Default : null;
 
@@ -101,6 +179,11 @@ function AuthContent() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [success, setSuccess] = useState("");
   const [providers, setProviders] = useState<{ google: boolean; apple: boolean }>({ google: true, apple: true });
+  const [universe, setUniverse] = useState<UniverseChoice>(universeParam === "40plus" ? "40plus" : "women");
+
+  useEffect(() => {
+    if (universeParam === "40plus" || universeParam === "women") setUniverse(universeParam);
+  }, [universeParam]);
 
   // URL → onglet
   useEffect(() => {
@@ -120,7 +203,7 @@ function AuthContent() {
   useEffect(() => {
     if (status !== "authenticated") return;
     const user = session?.user as LunaSessionUser | undefined;
-    if (user?.id) router.replace(destinationFor(user));
+    if (user?.id) resolveDestination(user).then((to) => router.replace(to));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, session, router]);
 
@@ -139,6 +222,32 @@ function AuthContent() {
     return "/inscription";
   };
 
+  /**
+   * Destination selon l'univers :
+   * - inscription lancée pour 40+ (ou retour Google / Apple) → parcours 40+ ;
+   * - compte Women complet → inchangé (Mon compte ou page demandée) ;
+   * - compte membre de 40+ seulement → espace 40+ ;
+   * - sinon → parcours Women (/inscription), comme avant.
+   */
+  const resolveDestination = async (user: LunaSessionUser) => {
+    const intent = universeParam === "40plus" ? "40plus" : readIntent();
+    if (intent) writeIntent(null);
+    if (intent === "40plus") return "/40plus/inscription";
+
+    const verified = user.identityVerified === true || user.role === "admin";
+    if (user.hasCompletedProfile === true && verified) return destinationFor(user);
+
+    try {
+      const res = await fetch("/api/universes", { cache: "no-store" });
+      const data = res.ok ? await res.json() : null;
+      const forty = data?.universes?.find((u: { id: string }) => u.id === "40plus");
+      if (forty && (forty.status === "active" || forty.status === "paused")) return "/40plus/app";
+    } catch {
+      /* en cas d'échec : parcours historique */
+    }
+    return destinationFor(user);
+  };
+
   const redirectAfterLogin = async () => {
     const res = await fetch("/api/auth/session", { cache: "no-store" });
     const fresh = await res.json().catch(() => null);
@@ -154,7 +263,7 @@ function AuthContent() {
       return;
     }
 
-    router.push(destinationFor(user));
+    router.push(await resolveDestination(user));
   };
 
 
@@ -267,7 +376,7 @@ function AuthContent() {
         return;
       }
 
-      router.push("/inscription");
+      router.push(universe === "40plus" ? "/40plus/inscription" : "/inscription");
     } catch {
       setErrors({ form: "Erreur de connexion au serveur" });
     } finally {
@@ -279,6 +388,8 @@ function AuthContent() {
     if (isLoading) return;
     setIsLoading(true);
     setErrors({});
+    // Inscription via Google / Apple : l'univers choisi survit à l'aller-retour.
+    writeIntent(!isLogin && universe === "40plus" ? "40plus" : null);
     try {
       await signIn(provider, {
         callbackUrl: callbackUrl ? `/auth?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/auth",
@@ -294,7 +405,7 @@ function AuthContent() {
     setIsLogin(loginMode);
     setErrors({});
     setSuccess("");
-    router.replace(`/auth?mode=${loginMode ? "login" : "register"}`, { scroll: false });
+    router.replace(`/auth?mode=${loginMode ? "login" : "register"}${!loginMode && universe === "40plus" ? "&univers=40plus" : ""}`, { scroll: false });
   };
 
   return (
@@ -376,6 +487,8 @@ function AuthContent() {
           </p>
         </form>
       ) : (
+        <>
+        <UniversePicker value={universe} onChange={setUniverse} />
         <form key="register" onSubmit={handleRegister} noValidate className="mt-6 space-y-5">
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-7">
             <Field label="Prénom et nom" name="name" placeholder="Votre nom et prénom" icon={User} autoComplete="name" error={errors.name} />
@@ -423,6 +536,7 @@ function AuthContent() {
             </button>
           </p>
         </form>
+        </>
       )}
     </AuthShell>
   );

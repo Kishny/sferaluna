@@ -6,6 +6,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
+import { UniverseMembership } from "@/models/UniverseMembership";
 
 /**
  * GET /api/admin/users
@@ -42,6 +43,7 @@ export async function GET(req: NextRequest) {
     const search = searchParams.get("search")?.trim();
     const planFilter = searchParams.get("plan");
     const statusFilter = searchParams.get("status");
+    const universeFilter = searchParams.get("universe");
     const skip = (page - 1) * limit;
 
     const query: Record<string, unknown> = {};
@@ -59,6 +61,16 @@ export async function GET(req: NextRequest) {
 
     if (statusFilter && statusFilter !== "all") {
       query.subscriptionStatus = statusFilter;
+    }
+
+    // Filtre d'univers : 40+ = adhésions enregistrées (hors « quitté »).
+    // Women n'a pas de filtre dédié : ses membres sont les comptes existants.
+    if (universeFilter === "40plus") {
+      const memberIds = await UniverseMembership.find({
+        universe: "40plus",
+        status: { $in: ["active", "paused", "suspended"] },
+      }).distinct("userId");
+      query._id = { $in: memberIds };
     }
 
     const [users, total] = await Promise.all([

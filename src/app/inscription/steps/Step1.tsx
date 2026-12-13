@@ -14,6 +14,7 @@ import { useFormContext } from "react-hook-form";
 import { CalendarDays, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 
 import { INPUT, IconField, StepTitle, cx } from "./ui";
+import { WOMEN_MIN_AGE, WOMEN_MIN_AGE_MESSAGE } from "@/lib/universe/config";
 
 export default function Step1() {
   const {
@@ -57,8 +58,8 @@ export default function Step1() {
           <input id="password" type={showPassword ? "text" : "password"} {...register("password")} autoComplete="new-password" className={cx(INPUT, "pr-12")} placeholder="Optionnel" />
         </IconField>
 
-        <IconField id="age" label="Âge" required icon={CalendarDays} helper="Vous devez avoir au moins 28 ans." error={errors.age?.message as string | undefined}>
-          <input id="age" type="number" inputMode="numeric" {...register("age", { valueAsNumber: true })} min={28} max={120} className={INPUT} placeholder="28" />
+        <IconField id="age" label="Âge" required icon={CalendarDays} helper={`${WOMEN_MIN_AGE_MESSAGE}.`} error={errors.age?.message as string | undefined}>
+          <input id="age" type="number" inputMode="numeric" {...register("age", { valueAsNumber: true })} min={WOMEN_MIN_AGE} max={120} className={INPUT} placeholder={String(WOMEN_MIN_AGE)} />
         </IconField>
       </div>
     </div>

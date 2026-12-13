@@ -51,6 +51,7 @@ import { cn } from "@/components/site/ui";
 import { usePremium } from "@/hooks/usePremium";
 import { INTENTION_LABELS, ORIENTATION_LABELS, interestLabel } from "@/lib/compatibility";
 import { DEPARTEMENTS, getDepartementNom } from "@/lib/locations";
+import { WOMEN_MIN_AGE } from "@/lib/universe/config";
 
 type Filters = {
   ageMin: string;
@@ -242,7 +243,7 @@ function ExploreFreelyContent() {
   // Puces des filtres actifs
   const chips: { key: keyof Filters | "age"; label: string; icon: typeof MapPin }[] = [];
   if (filters.ageMin || filters.ageMax)
-    chips.push({ key: "age", label: `${filters.ageMin || 28} - ${filters.ageMax || "99"} ans`, icon: CalendarDays });
+    chips.push({ key: "age", label: `${filters.ageMin || WOMEN_MIN_AGE} - ${filters.ageMax || "99"} ans`, icon: CalendarDays });
   if (filters.verified) chips.push({ key: "verified", label: "Profils vérifiés", icon: BadgeCheck });
   if (filters.dep)
     chips.push({ key: "dep", label: filters.dep === "all" ? "Toute la France" : getDepartementNom(filters.dep) || filters.dep, icon: MapPin });
@@ -543,9 +544,9 @@ function FiltersPanel({
               <div>
                 <p className="mb-2 text-sm font-medium text-white/80">Âge</p>
                 <div className="flex items-center gap-3">
-                  <input type="number" min={28} max={99} placeholder="28" value={draft.ageMin} onChange={(e) => setDraft({ ...draft, ageMin: e.target.value })} className={field} aria-label="Âge minimum" />
+                  <input type="number" min={WOMEN_MIN_AGE} max={99} placeholder={String(WOMEN_MIN_AGE)} value={draft.ageMin} onChange={(e) => setDraft({ ...draft, ageMin: e.target.value })} className={field} aria-label="Âge minimum" />
                   <span className="text-white/50">à</span>
-                  <input type="number" min={28} max={99} placeholder="99" value={draft.ageMax} onChange={(e) => setDraft({ ...draft, ageMax: e.target.value })} className={field} aria-label="Âge maximum" />
+                  <input type="number" min={WOMEN_MIN_AGE} max={99} placeholder="99" value={draft.ageMax} onChange={(e) => setDraft({ ...draft, ageMax: e.target.value })} className={field} aria-label="Âge maximum" />
                 </div>
               </div>
 

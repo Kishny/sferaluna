@@ -16,6 +16,7 @@ import {
   MessageSquareText,
   Moon,
   Orbit,
+  Globe,
   Shield,
   SlidersHorizontal,
   Sparkles,
@@ -106,6 +107,7 @@ export default function DashboardSidebar({
     { key: "preferences", label: "Préférences", icon: SlidersHorizontal, tab: "preferences" },
     { key: "premium", label: "Premium", icon: Crown, tab: "premium" },
     { key: "securite", label: "Sécurité", icon: Lock, tab: "securite" },
+    { key: "univers", label: "Mes univers", icon: Globe, tab: "univers" },
   ];
 
   const isElite = premiumActive && user.plan === "elite-monthly";
