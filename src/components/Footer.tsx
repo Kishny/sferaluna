@@ -1,293 +1,360 @@
 'use client';
-
 /**
- * Pied de page SferaLuna.
+ * Pied de page SferaLuna — « élégance nocturne » (maquette déc. 2026),
+ * version compacte.
  *
- * - Bandeau d'appel à l'action illustré (public/images/footer-bg.webp).
- * - Panneau : marque, réseaux, quatre colonnes de liens, newsletter.
- * - Sur téléphone : colonnes en accordéon (fermées par défaut) et
- *   présentation raccourcie, pour ne pas allonger chaque page.
+ * Commun aux deux univers : la présentation ne qualifie ni Women ni 40+
+ * en particulier (signature « Chaque rencontre a son univers »).
+ *
+ * - Décor : bande de ciel de nuit, lune qui se lève derrière les collines,
+ *   branche fleurie en haut à gauche (kit public/SferaLuna_Footer_Kit_2026).
+ * - Grand écran (xl) : une seule rangée — marque, Women, 40+, SferaLuna,
+ *   Aide, newsletter — puis une ligne © / engagements / mentions.
+ * - Téléphone et tablette : tuiles d'univers, deux accordions côte à côte,
+ *   newsletter, engagements, mentions.
+ *
+ * La colonne 40+ ne pointe que vers des sections qui existent sur /40plus :
+ * aucune fonctionnalité à venir n'est présentée comme disponible.
+ * Confidentialité, Conditions, Cookies et Accessibilité sont dans la ligne
+ * du bas, pour ne pas les répéter dans la colonne Aide.
  */
-
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
-import {
-  ArrowRight,
-  ChevronDown,
-  Compass,
-  Facebook,
-  Instagram,
-  Lock,
-  Mail,
-  Shield,
-  Twitter,
-  UsersRound,
-} from 'lucide-react';
-
+import { ChevronDown } from 'lucide-react';
 import NewsletterSignup from '@/components/NewsletterSignup';
-import { ScriptNote } from '@/components/site/ui';
+import { brandSerif } from '@/components/site/serif';
 
-/** Icône TikTok (non incluse dans lucide-react). */
-function TikTokIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width={18} height={18} fill="currentColor" aria-hidden="true">
-      <path d="M16.6 5.82a4.28 4.28 0 0 1-1.06-2.82h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.6 2.6 0 0 1-2.6-2.6c0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3c-1.5 0-2.86-.62-3.84-1.48Z" />
-    </svg>
-  );
-}
+const KIT = '/SferaLuna_Footer_Kit_2026';
 
-type FooterGroup = { title: string; icon: string; links: { label: string; href: string }[] };
+type FooterLink = { label: string; href: string };
+type Column = {
+  key: string;
+  icon: string;
+  title: React.ReactNode;
+  links: FooterLink[];
+};
 
-const GROUPS: FooterGroup[] = [
+const COLUMNS: Column[] = [
   {
-    title: 'SferaLuna',
-    icon: '🌙',
+    key: 'women',
+    icon: `${KIT}/icons/women/heart.svg`,
+    title: (
+      <>
+        SferaLuna <em className="font-semibold text-[#DEA5E1]">Women</em>
+      </>
+    ),
     links: [
-      { label: 'Accueil', href: '/' },
+      { label: 'Découvrir Women', href: '/women' },
+      { label: 'Fonctionnalités', href: '/fonctionnalites' },
+      { label: 'Événements', href: '/evenements' },
+      { label: 'Communauté', href: '/communaute' },
+      { label: 'Guide & conseils', href: '/guide' },
+    ],
+  },
+  {
+    key: '40plus',
+    icon: `${KIT}/icons/40plus/users.svg`,
+    title: (
+      <>
+        SferaLuna <em className="font-semibold text-[#E8BF90]">40+</em>
+      </>
+    ),
+    links: [
+      { label: 'Découvrir 40+', href: '/40plus' },
+      { label: 'Comment ça marche', href: '/40plus#fonctionnement' },
+      { label: 'Vie privée', href: '/40plus#vie-privee' },
+      { label: 'Ce qui ouvre bientôt', href: '/40plus#ouverture' },
+      { label: 'Questions fréquentes', href: '/40plus#faq-40' },
+    ],
+  },
+  {
+    key: 'sferaluna',
+    icon: `${KIT}/icons/ivory/layers.svg`,
+    title: 'SferaLuna',
+    links: [
       { label: 'Notre histoire', href: '/histoire' },
-      { label: 'Valeurs', href: '/valeurs' },
+      { label: 'Nos valeurs', href: '/valeurs' },
       { label: 'Témoignages', href: '/temoignages' },
       { label: 'Équipe', href: '/equipe' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
   {
-    title: 'Explorer',
-    icon: '✨',
+    key: 'aide',
+    icon: `${KIT}/icons/ivory/shield-check.svg`,
+    title: 'Aide & Légal',
     links: [
-      { label: 'Explorer librement', href: '/explorer' },
-      { label: 'Affinités de la semaine', href: '/circle' },
-      { label: 'VibeSphere', href: '/vibesphere' },
-      { label: 'VibePlanner', href: '/vibeplanner' },
-    ],
-  },
-  {
-    title: 'Communauté',
-    icon: '💜',
-    links: [
-      { label: 'Forum', href: '/communaute' },
-      { label: 'LunaGather', href: '/evenements' },
-      { label: 'VibeMentor', href: '/vibementor' },
       { label: 'FAQ', href: '/faq' },
-      { label: 'Guide', href: '/guide' },
       { label: 'Sécurité', href: '/securite' },
-      { label: 'Tarifs', href: '/tarifs' },
-    ],
-  },
-  {
-    title: 'Légal',
-    icon: '🔒',
-    links: [
       { label: 'Mentions légales', href: '/mentions-legales' },
-      { label: 'Confidentialité', href: '/confidentialite' },
-      { label: 'Conditions', href: '/conditions' },
-      { label: 'Cookies', href: '/cookies' },
-      { label: 'Accessibilité', href: '/accessibilite' },
     ],
   },
 ];
 
 const SOCIALS = [
-  { label: 'Instagram', href: 'https://www.instagram.com/sferaluna.co/', external: true, icon: <Instagram size={18} /> },
-  { label: 'TikTok', href: 'https://www.tiktok.com/@sfer_aluna', external: true, icon: <TikTokIcon /> },
-  { label: 'X (Twitter)', href: 'https://x.com/sferaluna', external: true, icon: <Twitter size={18} /> },
-  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61590343876021', external: true, icon: <Facebook size={18} /> },
-  { label: 'Contact', href: '/contact', external: false, icon: <Mail size={18} /> },
+  { label: 'Instagram', href: 'https://www.instagram.com/sferaluna.co/', icon: 'instagram' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@sfer_aluna', icon: 'tiktok' },
+  { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61590343876021', icon: 'facebook' },
+  { label: 'X', href: 'https://x.com/sferaluna', icon: 'x' },
 ];
 
+/** Libellés volontairement descriptifs : aucun n'est présenté comme une garantie. */
 const TRUST = [
-  { icon: Shield, label: 'Profils vérifiés' },
-  { icon: UsersRound, label: 'Modération active' },
-  { icon: Lock, label: 'Données protégées' },
+  { icon: 'shield-check', label: "Vérification d'identité", short: 'Vérification' },
+  { icon: 'users', label: 'Modération' },
+  { icon: 'lock', label: 'Données protégées' },
+  { icon: 'heart', label: 'Inclusion' },
 ];
 
-const PANEL = 'rounded-[28px] border border-violet-300/20 bg-[#170c33]/85 backdrop-blur-xl';
+const BOTTOM_LINKS: FooterLink[] = [
+  { label: 'Confidentialité', href: '/confidentialite' },
+  { label: 'Conditions', href: '/conditions' },
+  { label: 'Cookies', href: '/cookies' },
+  { label: 'Accessibilité', href: '/accessibilite' },
+];
+
+const FOCUS =
+  'outline-none focus-visible:ring-2 focus-visible:ring-[#E8BF90] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B092E]';
+
+/** Bande de ciel de nuit, lune centrée sur les collines (d'après backgrounds/footer-night.svg). */
+function NightScene() {
+  return (
+    <svg
+      viewBox="0 0 1920 180"
+      preserveAspectRatio="xMidYMax slice"
+      className="absolute inset-0 h-full w-full"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id="ft-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#160C2A" />
+          <stop offset=".8" stopColor="#3a1a46" />
+          <stop offset="1" stopColor="#482451" />
+        </linearGradient>
+        <radialGradient id="ft-glow">
+          <stop offset="0" stopColor="#E8BF90" stopOpacity=".4" />
+          <stop offset="1" stopColor="#DEA5E1" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="ft-moon" cx=".42" cy=".38" r=".7">
+          <stop offset="0" stopColor="#FBEBD3" />
+          <stop offset=".7" stopColor="#E8BF90" />
+          <stop offset="1" stopColor="#D9A9C9" />
+        </radialGradient>
+      </defs>
+      <rect width="1920" height="180" fill="url(#ft-sky)" />
+      <g fill="#F7EAF2">
+        <circle cx="240" cy="34" r="1.5" opacity=".7" />
+        <circle cx="560" cy="18" r="1.2" opacity=".55" />
+        <circle cx="700" cy="62" r="1.3" opacity=".6" />
+        <circle cx="1260" cy="28" r="1.5" opacity=".65" />
+        <circle cx="1490" cy="66" r="1.2" opacity=".5" />
+        <circle cx="1730" cy="22" r="1.6" opacity=".7" />
+      </g>
+      <ellipse cx="960" cy="100" rx="260" ry="110" fill="url(#ft-glow)" />
+      <circle cx="960" cy="98" r="58" fill="url(#ft-moon)" />
+      <g fill="#C08FB8" opacity=".2">
+        <circle cx="938" cy="80" r="10" />
+        <circle cx="982" cy="114" r="14" />
+        <circle cx="962" cy="58" r="6" />
+      </g>
+      <path d="M0 140 Q250 100 470 132T900 128Q1130 98 1370 128T1920 122V180H0Z" fill="#321740" />
+      <path d="M0 156 Q380 128 620 150T1210 148Q1600 134 1920 160V180H0Z" fill="#1B092E" opacity=".95" />
+    </svg>
+  );
+}
+
+function KitIcon({ src, className = 'h-5 w-5' }: { src: string; className?: string }) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" width={24} height={24} className={`shrink-0 ${className}`} />;
+}
+
+function ColumnTitle({ column, compact = false }: { column: Column; compact?: boolean }) {
+  return (
+    <span className={`flex items-center ${compact ? 'gap-1.5' : 'gap-2'}`}>
+      <KitIcon src={column.icon} className={compact ? 'h-4 w-4' : 'h-[18px] w-[18px]'} />
+      <span className={`${brandSerif.className} whitespace-nowrap font-semibold leading-none ${compact ? 'text-base' : 'text-lg'}`}>
+        {column.title}
+      </span>
+    </span>
+  );
+}
+
+function Accordion({ column }: { column: Column }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <div className="self-start rounded-xl border border-[#C08FB8]/25 bg-white/[0.03]">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className={`flex h-11 w-full items-center justify-between gap-1 rounded-xl px-2.5 text-left ${FOCUS}`}
+        >
+          <ColumnTitle column={column} compact />
+          <ChevronDown
+            aria-hidden
+            className={`h-4 w-4 shrink-0 text-[#C08FB8] transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+          />
+        </button>
+      </h3>
+      <ul id={panelId} hidden={!open} className={`${open ? 'block' : 'hidden'} border-t border-white/10 px-3 py-1`}>
+        {column.links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className={`flex min-h-[40px] items-center rounded text-sm text-[#F7EAF2]/80 hover:text-white ${FOCUS}`}>
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function UniverseTile({ href, name, detail, accent, tone }: { href: string; name: string; detail: string; accent: string; tone: 'women' | '40plus' }) {
+  return (
+    <Link
+      href={href}
+      className={`flex h-12 items-center gap-2 rounded-xl border px-3 ${
+        tone === 'women' ? 'border-[#DEA5E1]/55 bg-[#482451]/50' : 'border-[#E8BF90]/55 bg-[#321740]/70'
+      } ${FOCUS}`}
+    >
+      <KitIcon src={`${KIT}/icons/${tone}/${tone === 'women' ? 'heart' : 'users'}.svg`} className="h-5 w-5" />
+      <em className={`${brandSerif.className} text-xl font-semibold leading-none`} style={{ color: accent }}>
+        {name}
+      </em>
+      <span className="truncate text-xs text-[#F7EAF2]/70">{detail}</span>
+      <KitIcon src={`${KIT}/icons/${tone}/arrow-right.svg`} className="ml-auto hidden h-4 w-4 min-[400px]:block" />
+    </Link>
+  );
+}
 
 export default function Footer() {
-  const { status } = useSession();
-  const loggedIn = status === 'authenticated';
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const year = new Date().getFullYear();
 
   return (
-    <footer className="relative overflow-hidden bg-[#0f0720] text-white">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-300/25 to-transparent" aria-hidden />
+    <footer className="relative overflow-hidden bg-[#160C2A] text-[#F7EAF2]">
+      {/* Décor */}
+      <div
+        className="relative mx-auto h-[84px] max-w-[1920px] sm:h-[104px] lg:h-[120px] xl:h-[140px] min-[1921px]:[mask-image:linear-gradient(90deg,transparent,#000_6%,#000_94%,transparent)]"
+        aria-hidden="true"
+      >
+        <NightScene />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${KIT}/decorations/flower-branch.svg`}
+          alt=""
+          className="absolute left-0 top-0 w-[130px] -scale-y-100 opacity-90 sm:w-[190px] lg:w-[250px]"
+        />
+      </div>
 
-      <div className="relative mx-auto max-w-[1640px] px-4 py-6 sm:px-6 sm:py-10">
-        {/* Appel à l'action */}
-        <section className="relative overflow-hidden rounded-[28px] border border-violet-300/25">
-          <div className="absolute inset-0 bg-cover bg-[position:22%_58%] lg:bg-[position:left_58%]" style={{ backgroundImage: 'url(/images/footer-bg.webp)' }} aria-hidden />
-          <div className="absolute inset-0 bg-[#140a2e]/70 lg:bg-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-[#140a2e]/80 lg:to-[#140a2e]/95" aria-hidden />
-
-          <div className="relative px-5 py-6 sm:px-8 sm:py-10 lg:ml-[42%] lg:py-12 lg:pr-10">
-            <p className="text-[11px] font-medium uppercase tracking-[0.45em] text-violet-200/80">Plus qu’une plateforme</p>
-            <h2 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-              Prête à rejoindre <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-pink-400 bg-clip-text text-transparent">la vibe ?</span>
-            </h2>
-            <p className="mt-3 text-base text-white/85 sm:text-xl">Crée ton profil et découvre une nouvelle façon de rencontrer.</p>
-
-            <div className="mt-5 flex flex-col gap-3 sm:mt-6 sm:flex-row sm:items-center">
-              <Link
-                href={loggedIn ? '/mon-compte' : '/auth?mode=register'}
-                className="group inline-flex h-12 items-center justify-between gap-4 rounded-full bg-gradient-to-r from-white to-pink-100 pl-6 pr-1 text-base sm:h-14 sm:pl-8 sm:pr-1.5 sm:text-lg font-semibold text-[#2a1158] shadow-[0_10px_40px_-10px_rgba(240,171,252,0.9)] transition hover:brightness-105"
-              >
-                {loggedIn ? 'Mon espace' : 'Créer mon profil'}
-                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-violet-600 sm:h-11 sm:w-11 text-white transition-transform group-hover:translate-x-0.5">
-                  <ArrowRight className="h-5 w-5" />
-                </span>
-              </Link>
-              <Link
-                href={loggedIn ? '/explorer' : '/fonctionnalites'}
-                className="hidden h-14 items-center justify-between gap-4 rounded-full border border-white/50 sm:inline-flex bg-[#140a2e]/40 pl-7 pr-2 text-lg font-medium text-white backdrop-blur transition hover:border-fuchsia-300 hover:bg-fuchsia-500/10"
-              >
-                Explorer SferaLuna
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/40">
-                  <Compass className="h-5 w-5" />
-                </span>
-              </Link>
-            </div>
-
-            <ScriptNote className="absolute right-10 top-1/2 hidden -translate-y-1/2 rotate-[-10deg] text-[30px] text-violet-200/90 2xl:block">
-              Des
-              <br />
-              connexions
-              <br />
-              plus vraies ♥
-            </ScriptNote>
-          </div>
-        </section>
-
-        {/* Panneau principal */}
-        <div className={`${PANEL} mt-5 p-5 sm:mt-7 sm:p-8 lg:px-12 lg:py-9`}>
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.75fr)] lg:gap-12">
+      <div className="relative mx-auto -mt-[32px] max-w-[1536px] px-4 pb-3 sm:-mt-[42px] sm:px-6 sm:pb-5 lg:-mt-[50px] xl:-mt-[56px] lg:px-10 2xl:px-[92px]">
+        <div className="rounded-[24px] border border-[#C08FB8]/30 bg-[linear-gradient(160deg,rgba(27,9,46,0.96)_0%,rgba(50,23,64,0.96)_60%,rgba(72,36,81,0.94)_100%)] px-4 pb-3 pt-4 shadow-[0_24px_60px_-28px_rgba(0,0,0,0.8)] backdrop-blur sm:px-6 lg:px-10 lg:pb-4 lg:pt-6 xl:pt-7">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-5 xl:grid-cols-[minmax(0,1.05fr)_repeat(4,minmax(0,0.8fr))_minmax(0,1.4fr)] xl:gap-x-7">
             {/* Marque */}
-            <div>
-              <Link href="/" className="flex items-center gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/logo-sferaluna.png" alt="" className="h-14 w-14 object-contain sm:h-[72px] sm:w-[72px]" />
-                <span>
-                  <span className="block text-2xl font-bold leading-none sm:text-3xl">SferaLuna</span>
-                  <span className="mt-1.5 block text-sm text-white/75 sm:text-base">Rencontrer au féminin, librement.</span>
+            <div className="flex flex-col items-center gap-3 lg:col-span-2 lg:items-start xl:col-span-1">
+              <Link href="/" aria-label="SferaLuna — accueil" className={`group inline-flex items-center gap-2.5 rounded-lg ${FOCUS}`}>
+                <span className="relative flex h-10 w-10 items-center justify-center">
+                  <span className="absolute inset-0 rounded-full bg-fuchsia-500/35 blur-lg transition group-hover:bg-fuchsia-400/50" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/logo-sferaluna.png" alt="" className="relative h-9 w-9 rounded-full object-cover" />
+                </span>
+                <span className="text-left leading-none">
+                  <span className="block text-xl font-semibold tracking-tight text-white">SferaLuna</span>
+                  <span className="mt-1 block text-[11px] text-[#F7EAF2]/65">Chaque rencontre a son univers.</span>
                 </span>
               </Link>
-
-              <p className="mt-6 hidden max-w-md text-base leading-relaxed text-white/75 sm:block">
-                Une plateforme pensée pour les femmes qui veulent des rencontres sincères, sûres et alignées avec leur vibe.
-              </p>
-
-              <ul className="mt-5 hidden w-fit flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-violet-300/20 bg-white/[0.04] px-5 py-3 sm:flex">
-                {TRUST.map(({ icon: Icon, label }, i) => (
-                  <li key={label} className="flex items-center gap-2 text-[13px] text-white/85">
-                    {i > 0 && <span className="mr-2 h-1 w-1 rounded-full bg-fuchsia-300" aria-hidden />}
-                    <Icon className="h-4 w-4 text-fuchsia-300" /> {label}
+              <ul className="flex items-center gap-2" aria-label="SferaLuna sur les réseaux sociaux">
+                {SOCIALS.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${s.label} (nouvel onglet)`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-full border border-[#C08FB8]/45 transition hover:border-[#E8BF90] hover:bg-white/[0.06] ${FOCUS}`}
+                    >
+                      <KitIcon src={`${KIT}/icons/ivory/${s.icon}.svg`} className="h-4 w-4" />
+                    </a>
                   </li>
                 ))}
               </ul>
-
-              <div className="mt-5 flex items-center gap-3">
-                {SOCIALS.map((item) => (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    aria-label={item.label}
-                    {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-violet-300/25 bg-white/[0.05] text-violet-100 transition hover:border-fuchsia-300/70 hover:bg-fuchsia-500/20 hover:text-white sm:h-[52px] sm:w-[52px]"
-                  >
-                    {item.icon}
-                  </Link>
-                ))}
-              </div>
             </div>
 
-            {/* Liens — téléphone et tablette : accordéons */}
-            <nav aria-label="Pied de page" className="space-y-2 lg:hidden">
-              {GROUPS.map((group) => {
-                const isOpen = openGroup === group.title;
-                return (
-                  <div key={group.title} className="overflow-hidden rounded-2xl border border-violet-300/15 bg-white/[0.04]">
-                    <button
-                      type="button"
-                      onClick={() => setOpenGroup(isOpen ? null : group.title)}
-                      aria-expanded={isOpen}
-                      className="flex h-12 w-full items-center gap-3 px-4 text-left"
-                    >
-                      <span className="text-lg" aria-hidden>{group.icon}</span>
-                      <span className="flex-1 text-sm font-bold">{group.title}</span>
-                      <ChevronDown className={`h-4 w-4 text-violet-200 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                    </button>
-                    {isOpen && (
-                      <ul className="grid grid-cols-2 gap-x-3 border-t border-white/10 px-4 py-2">
-                        {group.links.map((link) => (
-                          <li key={link.href}>
-                            <Link href={link.href} className="flex h-10 items-center text-sm text-white/75 hover:text-white">
-                              {link.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
+            {/* Téléphone et tablette : univers en tuiles */}
+            <div className="grid grid-cols-2 gap-2.5 [&>*]:min-w-0 lg:hidden">
+              <UniverseTile href="/women" name="Women" detail="18+" accent="#DEA5E1" tone="women" />
+              <UniverseTile href="/40plus" name="40+" detail="40 ans et +" accent="#E8BF90" tone="40plus" />
+            </div>
 
-            {/* Liens — grand écran : colonnes */}
-            <nav aria-label="Pied de page" className="hidden grid-cols-4 lg:grid">
-              {GROUPS.map((group) => (
-                <div key={group.title} className="border-l border-violet-300/15 pl-8 xl:pl-10">
-                  <h3 className="flex items-center gap-3 text-[17px] font-semibold">
-                    <span className="text-xl" aria-hidden>{group.icon}</span> {group.title}
-                  </h3>
-                  <ul className="mt-6 space-y-4">
-                    {group.links.map((link) => (
-                      <li key={link.href}>
-                        <Link href={link.href} className="text-[17px] text-white/70 transition hover:text-fuchsia-200">
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+            <nav aria-label="Plan du site" className="grid grid-cols-2 gap-2.5 [&>*]:min-w-0 lg:hidden">
+              {COLUMNS.slice(2).map((column) => (
+                <Accordion key={column.key} column={column} />
               ))}
             </nav>
-          </div>
 
-          {/* Newsletter */}
-          <div className="mt-6 flex flex-col gap-4 rounded-3xl border border-violet-300/15 bg-white/[0.03] p-4 sm:p-5 lg:mt-8 lg:flex-row lg:items-center lg:gap-8">
-            <div className="flex items-center gap-4 lg:w-[38%]">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-violet-300/25 bg-violet-500/20 sm:h-14 sm:w-14">
-                <Mail className="h-6 w-6 text-fuchsia-300" />
-              </span>
-              <div>
-                <p className="text-base font-semibold sm:text-lg">Newsletter SferaLuna</p>
-                <p className="text-sm text-white/70">Conseils, événements et nouveautés en avant-première.</p>
-              </div>
-            </div>
-
-            <NewsletterSignup variant="night" className="min-w-0 flex-1" />
-
-            <ScriptNote className="hidden shrink-0 rotate-[-6deg] border-l border-violet-300/20 pl-8 text-[21px] text-violet-200/90 2xl:block">
-              Rejoins la communauté
-              <br />
-              et reste dans la vibe ! ♡
-            </ScriptNote>
-          </div>
-
-          {/* Bas */}
-          <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 text-center text-[13px] text-white/60 lg:flex-row lg:items-center lg:justify-between lg:text-left">
-            <p>© {new Date().getFullYear()} SferaLuna. Tous droits réservés.</p>
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
-              <p>
-                Fait avec <span className="text-pink-400">♥</span> pour des connexions plus vraies.
+            {/* Newsletter : sous les liens sur téléphone, à droite de la marque (lg), dernière colonne (xl) */}
+            <div className="rounded-xl border border-[#C08FB8]/25 bg-[#482451]/40 p-3 lg:col-span-2 lg:self-center lg:border-0 lg:bg-transparent lg:p-0 xl:order-last xl:col-span-1 xl:self-start">
+              <p className={`${brandSerif.className} flex items-center gap-2 text-lg font-semibold leading-none`}>
+                <KitIcon src={`${KIT}/icons/40plus/mail.svg`} className="h-[18px] w-[18px]" />
+                Newsletter SferaLuna
               </p>
-              {[
-                { label: 'Confidentialité', href: '/confidentialite' },
-                { label: 'Conditions', href: '/conditions' },
-                { label: 'Cookies', href: '/cookies' },
-              ].map((link) => (
-                <Link key={link.href} href={link.href} className="hidden border-l border-white/15 pl-5 hover:text-white lg:inline">
-                  {link.label}
-                </Link>
+              <p className="mt-1.5 text-xs text-[#F7EAF2]/70">Conseils, événements et nouveautés. Sans spam.</p>
+              <NewsletterSignup variant="champagne" className="mt-2.5" />
+            </div>
+
+            {/* Grand écran : colonnes de liens */}
+            {COLUMNS.map((column) => (
+              <nav key={column.key} aria-labelledby={`footer-col-${column.key}`} className="hidden lg:block">
+                <h3 id={`footer-col-${column.key}`}>
+                  <ColumnTitle column={column} />
+                </h3>
+                <ul className="mt-3.5 space-y-2">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className={`rounded text-sm text-[#F7EAF2]/75 transition hover:text-white ${FOCUS}`}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+
+          {/* Ligne du bas : engagements, © et mentions */}
+          <div className="mt-3 flex flex-col items-center gap-3 border-t border-[#C08FB8]/20 pt-3 text-xs text-[#F7EAF2]/65 lg:mt-5 lg:flex-row lg:justify-between lg:gap-4 xl:mt-6 xl:gap-6">
+            <ul className="grid w-full grid-cols-4 gap-1 text-[#F7EAF2]/80 lg:flex lg:w-auto lg:justify-center lg:gap-x-3 xl:order-2 xl:gap-x-6">
+              {TRUST.map((t) => (
+                <li key={t.icon} className="flex flex-col items-center gap-1 text-center text-[11px] leading-tight lg:flex-row lg:gap-1.5 lg:whitespace-nowrap lg:text-xs">
+                  <KitIcon src={`${KIT}/icons/40plus/${t.icon}.svg`} className="h-4 w-4" />
+                  {t.short ? (
+                    <>
+                      <span className="hidden lg:inline xl:hidden">{t.short}</span>
+                      <span className="lg:hidden xl:inline">{t.label}</span>
+                    </>
+                  ) : (
+                    t.label
+                  )}
+                </li>
               ))}
+            </ul>
+            <div className="flex flex-col items-center gap-1.5 lg:flex-row lg:gap-4 xl:contents">
+              <p className="lg:whitespace-nowrap xl:order-1">© {year} SferaLuna.<span className="lg:hidden xl:inline"> Tous droits réservés.</span></p>
+              <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 lg:flex-nowrap lg:gap-x-3 lg:whitespace-nowrap xl:order-3 xl:gap-x-4">
+                {BOTTOM_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={`rounded hover:text-white ${FOCUS}`}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

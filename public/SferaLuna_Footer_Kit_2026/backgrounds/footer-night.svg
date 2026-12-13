@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 480" width="1920" height="480"><defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#160C2A"/><stop offset=".6" stop-color="#482451"/><stop offset="1" stop-color="#1B092E"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#E8BF90" stop-opacity=".45"/><stop offset="1" stop-color="#DEA5E1" stop-opacity="0"/></radialGradient>
+ <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#482451"/><stop offset="1" stop-color="#160C2A"/></linearGradient>
+ </defs><rect width="1920" height="480" fill="url(#sky)"/><ellipse cx="1550" cy="252" rx="340" ry="240" fill="url(#glow)"/>
+ <circle cx="1550" cy="195" r="109" fill="#E8BF90"/><g fill="#DEA5E1" opacity=".17"><circle cx="1510" cy="164" r="20"/><circle cx="1591" cy="228" r="27"/><circle cx="1550" cy="121" r="13"/></g>
+ <path d="M0 335 Q250 225 450 320T890 300Q1130 218 1360 310T1920 293V480H0Z" fill="#321740"/>
+ <path d="M0 360 Q380 286 610 345T1200 340Q1600 300 1920 365V480H0Z" fill="#1B092E" opacity=".95"/>
+ <path d="M0 398H1920V480H0Z" fill="url(#water)"/>
+ <g stroke="#E8BF90" stroke-opacity=".23" stroke-width="2"><path d="M1395 399h310"/><path d="M1445 410h210"/><path d="M1345 426h410"/><path d="M1480 440h140"/><path d="M1400 455h300"/><path d="M1460 467h180"/></g></svg>

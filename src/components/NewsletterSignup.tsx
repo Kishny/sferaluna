@@ -9,8 +9,10 @@ import { ArrowRight, Mail, Loader2, CheckCircle } from "lucide-react";
  * Branché sur POST /api/newsletter (stockage MongoDB + email de bienvenue +
  * synchronisation vers l'Audience Resend).
  *
- * Trois variantes visuelles :
- * - "night" : pied de page (champ et bouton réunis dans une même pastille) ;
+ * Quatre variantes visuelles :
+ * - "champagne" : pied de page commun aux deux univers (pastille, bouton
+ *   champagne, vouvoiement) ;
+ * - "night" : ancienne variante du pied de page (pastille, bouton fuchsia) ;
  * - "dark"  : pour le footer (fond sombre) ;
  * - "light" : pour les sections claires (page d'accueil).
  */
@@ -18,7 +20,7 @@ export default function NewsletterSignup({
   variant = "dark",
   className = "",
 }: {
-  variant?: "dark" | "light" | "night";
+  variant?: "dark" | "light" | "night" | "champagne";
   className?: string;
 }) {
   const [email, setEmail] = useState("");
@@ -28,6 +30,7 @@ export default function NewsletterSignup({
   const [message, setMessage] = useState("");
 
   const isLight = variant === "light";
+  const isChampagne = variant === "champagne";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,7 +62,7 @@ export default function NewsletterSignup({
       }
     } catch {
       setStatus("error");
-      setMessage("Erreur de connexion. Réessaie.");
+      setMessage(isChampagne ? "Erreur de connexion. Réessayez." : "Erreur de connexion. Réessaie.");
     }
   };
 
@@ -78,30 +81,42 @@ export default function NewsletterSignup({
     );
   }
 
-  if (variant === "night") {
+  if (variant === "night" || isChampagne) {
     return (
       <form onSubmit={handleSubmit} className={className} noValidate>
-        <div className="flex h-14 items-center rounded-full border border-violet-200/40 bg-white/[0.04] pl-5 pr-1 transition focus-within:border-fuchsia-300/80">
-          <Mail size={20} className="shrink-0 text-white/75" />
+        <div
+          className={`flex items-center rounded-full border bg-white/[0.04] pr-1 transition ${isChampagne ? "h-11 pl-4" : "h-14 pl-5"} ${
+            isChampagne
+              ? "border-[#C08FB8]/60 focus-within:border-[#E8BF90]"
+              : "border-violet-200/40 focus-within:border-fuchsia-300/80"
+          }`}
+        >
+          <Mail size={isChampagne ? 17 : 20} className="shrink-0 text-white/75" />
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Ton adresse email"
+            placeholder={isChampagne ? "Votre email" : "Ton adresse email"}
             aria-label="Adresse email"
             autoComplete="email"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-base text-white placeholder:text-white/55 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0"
+            className={`h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-white ${isChampagne ? "text-[15px]" : "text-base"} placeholder:text-white/55 outline-none ring-0 focus:border-0 focus:outline-none focus:ring-0`}
           />
           <button
             type="submit"
             disabled={status === "loading"}
-            className="flex h-12 shrink-0 items-center justify-center gap-3 rounded-full bg-gradient-to-r from-pink-100 via-fuchsia-300 to-fuchsia-400 px-5 text-base font-semibold text-[#2a1158] shadow-[0_8px_28px_-8px_rgba(232,121,249,0.9)] transition hover:brightness-105 disabled:opacity-60 sm:px-9"
+            className={`flex shrink-0 items-center justify-center gap-2 rounded-full font-semibold transition hover:brightness-105 disabled:opacity-60 ${
+              isChampagne ? "h-9 px-4 text-sm" : "h-12 px-5 text-base sm:px-9"
+            } ${
+              isChampagne
+                ? "bg-gradient-to-r from-[#F1D2A8] to-[#E8BF90] text-[#2a0f2c] shadow-[0_8px_28px_-10px_rgba(232,191,144,0.8)]"
+                : "bg-gradient-to-r from-pink-100 via-fuchsia-300 to-fuchsia-400 text-[#2a1158] shadow-[0_8px_28px_-8px_rgba(232,121,249,0.9)]"
+            }`}
           >
             {status === "loading" ? (
               <Loader2 size={18} className="animate-spin" />
             ) : (
               <>
-                S’inscrire <ArrowRight size={18} />
+                S’inscrire <ArrowRight size={isChampagne ? 16 : 18} className={isChampagne ? "hidden sm:block" : undefined} />
               </>
             )}
           </button>
@@ -111,7 +126,9 @@ export default function NewsletterSignup({
             {message}
           </p>
         )}
-        <p className="mt-2 pl-5 text-xs text-white/50">Pas de spam. Désabonnement en un clic à tout moment.</p>
+        {!isChampagne && (
+          <p className="mt-2 pl-5 text-xs text-white/50">Pas de spam. Désabonnement en un clic à tout moment.</p>
+        )}
       </form>
     );
   }
