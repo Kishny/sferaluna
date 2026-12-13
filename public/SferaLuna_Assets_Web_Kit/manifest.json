@@ -1,0 +1,51 @@
+{
+  "brand": "SferaLuna",
+  "universe": [
+    "women",
+    "40plus"
+  ],
+  "photography": [
+    "hero-women.webp",
+    "hero-40plus.webp",
+    "card-women.webp",
+    "card-40plus.webp",
+    "scene-women.webp",
+    "scene-40plus-inclusive.webp"
+  ],
+  "icons": [
+    "heart",
+    "users",
+    "user",
+    "user-plus",
+    "shield-check",
+    "lock",
+    "message",
+    "messages",
+    "calendar",
+    "calendar-heart",
+    "home",
+    "search",
+    "compass",
+    "filter",
+    "map-pin",
+    "moon",
+    "sparkles",
+    "star",
+    "verified",
+    "check",
+    "arrow-right",
+    "eye-off",
+    "bell",
+    "settings",
+    "mail",
+    "clock",
+    "globe",
+    "handshake",
+    "book",
+    "leaf",
+    "bookmark",
+    "flag",
+    "menu"
+  ],
+  "notes": "Icones SVG sous-dossiers currentcolor, women, 40plus. Aucune photo de profil réelle."
+}

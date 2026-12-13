@@ -1,0 +1,5 @@
+// Exemple Next.js : placer le contenu photos/, icons/, brand/ et backgrounds/ dans public/assets/sferaluna/
+// <Image src="/assets/sferaluna/photos/hero-women.webp" alt="Deux femmes souriantes sur une terrasse" width={1792} height={1024} priority />
+// <img src="/assets/sferaluna/icons/women/heart.svg" width="24" height="24" alt="" aria-hidden="true" />
+// <div data-sferaluna-universe="women">...</div>
+// Pour redimensionner une icône via CSS, préférer icons/currentcolor/*.svg inline dans React.

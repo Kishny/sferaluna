@@ -51,3 +51,22 @@ next-env.d.ts
 .fuse_hidden*
 settings.json
 .history/
+
+# Fichiers de travail locaux (hors dépôt)
+/.next-old/
+/Claude outputs/
+/test_mongoose*
+/check_vibes_tmp.cjs
+/scripts/test-broadcast.cjs
+
+# Kits d'assets : sources, planches de référence et aperçus (non servis par le site)
+public/**/07_reference/
+public/**/08_apercus/
+public/SferaLuna_Footer_Kit_2026/reference/
+public/SferaLuna_Footer_Kit_2026/preview/
+public/SferaLuna_Footer_Kit_2026/exemple-footer.html
+public/SferaLuna_Assets_Web_Kit/previews/
+public/SferaLuna_Fonctionnalites_Assets_Individuels/*.png
+public/SferaLuna_Fonctionnalites_Assets_Individuels/02_photos/affinites-portraits-divers.webp
+# Originaux PNG des fonds (le site sert les versions .webp)
+public/images/*-bg.png

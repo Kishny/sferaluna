@@ -1,0 +1,14 @@
+/* SferaLuna tokens — évite les remplacements destructifs dans l'existant */
+:root {
+  --sl-plum: #321842; --sl-burgundy: #51235E; --sl-magenta: #BA579C;
+  --sl-lavender: #E6D7F2; --sl-ivory: #FCF8FC;
+  --sl-champagne: #B78A63; --sl-warm-ivory: #F4EAE3;
+  --sl-ink: #241E21; --sl-rose: #DCA0C4;
+  --sl-radius-card: 20px; --sl-radius-pill: 100px;
+}
+[data-sferaluna-universe="women"] { --sl-accent: var(--sl-rose); --sl-accent-on: #301226; }
+[data-sferaluna-universe="40plus"] { --sl-accent: #E2BD8A; --sl-accent-on: #2A1321; }
+.sl-hero { position:relative; isolation:isolate; overflow:hidden; background:#32182d; }
+.sl-hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(43,15,34,.97) 0%,rgba(66,29,53,.81) 38%,rgba(48,17,34,.12) 76%); }
+.sl-button { border:0;border-radius:var(--sl-radius-pill); background:var(--sl-accent);color:var(--sl-accent-on); padding:14px 28px;font-weight:650; }
+.sl-card { border-radius:var(--sl-radius-card);overflow:hidden; }
