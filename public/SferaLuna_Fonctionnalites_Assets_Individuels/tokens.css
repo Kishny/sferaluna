@@ -1,0 +1,12 @@
+:root {
+  --sfera-night: #160C2A;
+  --sfera-purple: #1B092E;
+  --sfera-plum: #321740;
+  --sfera-burgundy: #482451;
+  --sfera-mauve: #C08FB8;
+  --sfera-pink: #DEA5E1;
+  --sfera-champagne: #E8BF90;
+  --sfera-ivory: #F7EAF2;
+}
+.theme-women { --sfera-accent: var(--sfera-pink); }
+.theme-40plus { --sfera-accent: var(--sfera-champagne); }

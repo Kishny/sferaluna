@@ -1,7 +1,7 @@
 import { buildMeta } from "@/app/layout-meta";
 export const metadata = buildMeta(
-  "Fonctionnalités SferaLuna — Découverte, Matchs & Messagerie",
-  "Explorez toutes les fonctionnalités de SferaLuna : explorer des profils, liker, matcher, envoyer des messages et bien plus encore.",
+  "Fonctionnalités SferaLuna — Women et 40+",
+  "Les fonctionnalités de SferaLuna Women (Explorer, Affinités de la semaine, Messages, LunaGather, VibePlanner, VibeMentor, VibeSphere) et de SferaLuna 40+.",
   "/fonctionnalites"
 );
 export default function Layout({ children }: { children: React.ReactNode }) {

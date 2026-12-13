@@ -4,10 +4,9 @@
  * Header public SferaLuna.
  *
  * Navigation volontairement minimale :
- *   Découvrir · Nos univers (Women, 40+) · Comment ça marche
+ *   Découvrir · Nos univers (Women, 40+) · Fonctionnalités · Comment ça marche
  * puis Connexion + Inscription (ou, connectée : cloche, raccourci et menu
- * du compte). Fonctionnalités, Sécurité, Tarifs restent dans le menu
- * mobile et le pied de page.
+ * du compte). Sécurité, Tarifs restent dans le menu mobile et le pied de page.
  *
  * Maquette « SferaLuna, rencontres sous la lune » : bandeau prune,
  * actions champagne. Commun à tout le site.
@@ -37,7 +36,11 @@ import {
 const NAV = [
   { href: '/', label: 'Découvrir' },
   { href: '/#comment-ca-marche', label: 'Comment ça marche' },
+  { href: '/fonctionnalites', label: 'Fonctionnalités' },
 ];
+
+const NAV_LINK =
+  'whitespace-nowrap rounded text-[15px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A] xl:text-[16px]';
 
 /** Menu « Nos univers ». */
 const UNIVERSES = [
@@ -47,7 +50,6 @@ const UNIVERSES = [
 
 /** Liens secondaires, uniquement dans le menu mobile (le footer les reprend). */
 const MORE = [
-  { href: '/fonctionnalites', label: 'Fonctionnalités' },
   { href: '/securite', label: 'Sécurité' },
   { href: '/tarifs', label: 'Tarifs' },
   { href: '/histoire', label: 'Notre histoire' },
@@ -259,11 +261,11 @@ export default function Header() {
           </Link>
 
           {/* Navigation desktop */}
-          <nav className="mx-auto hidden items-center gap-10 lg:flex" aria-label="Navigation principale">
+          <nav className="mx-auto hidden items-center gap-6 lg:flex xl:gap-10" aria-label="Navigation principale">
             <Link
               href="/"
               aria-current={pathname === '/' ? 'page' : undefined}
-              className="rounded text-[16px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+              className={NAV_LINK}
             >
               Découvrir
             </Link>
@@ -273,7 +275,7 @@ export default function Header() {
                 onClick={() => setUniverseMenuOpen((v) => !v)}
                 aria-expanded={universeMenuOpen}
                 aria-haspopup="true"
-                className="flex items-center gap-1.5 rounded text-[16px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+                className={`flex items-center gap-1.5 ${NAV_LINK}`}
               >
                 Nos univers
                 <ChevronDown className={`h-4 w-4 transition-transform ${universeMenuOpen ? 'rotate-180' : ''}`} aria-hidden />
@@ -302,9 +304,14 @@ export default function Header() {
               </AnimatePresence>
             </div>
             <Link
-              href="/#comment-ca-marche"
-              className="rounded text-[16px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+              href="/fonctionnalites"
+              aria-current={isActive(pathname, '/fonctionnalites') ? 'page' : undefined}
+              className={`${NAV_LINK} relative after:absolute after:-bottom-2 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-[#E2BD8A] after:opacity-0 after:transition aria-[current=page]:after:opacity-100`}
             >
+              Fonctionnalités
+            </Link>
+            {/* Masqué entre 1024 et 1279 px faute de place ; reste dans « Découvrir » et le menu mobile. */}
+            <Link href="/#comment-ca-marche" className={`${NAV_LINK} hidden xl:inline`}>
               Comment ça marche
             </Link>
           </nav>
@@ -441,7 +448,7 @@ export default function Header() {
               className="fixed inset-x-3 top-[72px] z-50 max-h-[calc(100vh-88px)] overflow-y-auto rounded-3xl border border-[#F4EAE3]/10 bg-[#2f1029] p-4 shadow-2xl shadow-black/60 lg:hidden"
             >
               <nav className="flex flex-col gap-1" aria-label="Navigation mobile">
-                {[NAV[0], ...UNIVERSES, NAV[1]].map((item) => {
+                {[NAV[0], ...UNIVERSES, NAV[2], NAV[1]].map((item) => {
                   const active = isActive(pathname, item.href);
                   return (
                     <Link
