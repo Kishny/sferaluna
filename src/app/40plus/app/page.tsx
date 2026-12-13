@@ -140,7 +140,7 @@ function Dashboard() {
                   {c.title}
                   <span className="rounded-full bg-[#653B55]/70 px-2.5 py-0.5 text-xs font-medium">En préparation</span>
                 </h3>
-                <p className="mt-1 text-[15px] leading-relaxed text-[#F4EAE3]/72">{c.text}</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-[#F4EAE3]/70">{c.text}</p>
               </div>
             </li>
           ))}

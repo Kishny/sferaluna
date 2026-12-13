@@ -4,14 +4,13 @@
  * Header public SferaLuna.
  *
  * Navigation volontairement minimale :
- *   Women · 40+ · Fonctionnalités · Sécurité · Tarifs
- * puis Connexion + « Créer mon profil » (ou, connectée : cloche,
- * « Explorer librement » et menu du compte).
+ *   Découvrir · Nos univers (Women, 40+) · Comment ça marche
+ * puis Connexion + Inscription (ou, connectée : cloche, raccourci et menu
+ * du compte). Fonctionnalités, Sécurité, Tarifs restent dans le menu
+ * mobile et le pied de page.
  *
- * Même langage visuel que l'espace connecté (/mon-compte) : verre fumé
- * violet nuit, rose lumineux réservé à l'action principale.
- * Fond toujours sombre et translucide : lisible sur les pages claires
- * comme sur les pages sombres.
+ * Maquette « SferaLuna, rencontres sous la lune » : bandeau prune,
+ * actions champagne. Commun à tout le site.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -36,15 +35,21 @@ import {
 } from 'lucide-react';
 
 const NAV = [
-  { href: '/women', label: 'Women' },
-  { href: '/40plus', label: '40+' },
-  { href: '/fonctionnalites', label: 'Fonctionnalités' },
-  { href: '/securite', label: 'Sécurité' },
-  { href: '/tarifs', label: 'Tarifs' },
+  { href: '/', label: 'Découvrir' },
+  { href: '/#comment-ca-marche', label: 'Comment ça marche' },
+];
+
+/** Menu « Nos univers ». */
+const UNIVERSES = [
+  { href: '/women', label: 'SferaLuna Women', text: 'Entre femmes, dès 18 ans' },
+  { href: '/40plus', label: 'SferaLuna 40+', text: 'Tous genres, dès 40 ans' },
 ];
 
 /** Liens secondaires, uniquement dans le menu mobile (le footer les reprend). */
 const MORE = [
+  { href: '/fonctionnalites', label: 'Fonctionnalités' },
+  { href: '/securite', label: 'Sécurité' },
+  { href: '/tarifs', label: 'Tarifs' },
   { href: '/histoire', label: 'Notre histoire' },
   { href: '/valeurs', label: 'Nos valeurs' },
   { href: '/vibesphere', label: 'VibeSphere' },
@@ -58,6 +63,7 @@ const MORE = [
 function isActive(pathname: string | null, href: string) {
   if (!pathname) return false;
   if (href === '/') return pathname === '/';
+  if (href.includes('#')) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
@@ -71,6 +77,8 @@ export default function Header() {
   const [showTop, setShowTop] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [universeMenuOpen, setUniverseMenuOpen] = useState(false);
+  const universeMenuRef = useRef<HTMLDivElement>(null);
   const [notifCount, setNotifCount] = useState(0);
   /** Univers du compte connecté : adapte les raccourcis (Women, 40+). */
   const [universes, setUniverses] = useState<{ women: boolean; forty: boolean } | null>(null);
@@ -120,7 +128,23 @@ export default function Header() {
   useEffect(() => {
     setMenuOpen(false);
     setUserMenuOpen(false);
+    setUniverseMenuOpen(false);
   }, [pathname]);
+
+  // Menu « Nos univers » : fermeture au clic extérieur et à Échap.
+  useEffect(() => {
+    if (!universeMenuOpen) return;
+    const onDown = (event: MouseEvent) => {
+      if (universeMenuRef.current && !universeMenuRef.current.contains(event.target as Node)) setUniverseMenuOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setUniverseMenuOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [universeMenuOpen]);
 
   // Bloque le scroll derrière le menu mobile.
   useEffect(() => {
@@ -212,13 +236,11 @@ export default function Header() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? 'border-b border-violet-300/10 bg-[#12081f]/85 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl'
-            : 'bg-gradient-to-b from-[#12081f]/80 to-[#12081f]/40 backdrop-blur-md'
+        className={`fixed inset-x-0 top-0 z-50 border-b border-[#F4EAE3]/10 bg-gradient-to-r from-[#3a1634] via-[#43193c] to-[#3a1634] transition-shadow duration-300 ${
+          scrolled ? 'shadow-[0_10px_40px_-18px_rgba(20,4,18,0.9)]' : ''
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:h-[84px] lg:px-8">
+        <div className="mx-auto flex h-16 max-w-[1536px] items-center gap-4 px-4 sm:px-6 lg:h-[84px] lg:px-10 2xl:px-[92px]">
           {/* Marque */}
           <Link href="/" className="group flex shrink-0 items-center gap-3" aria-label="SferaLuna — accueil">
             <span className="relative flex h-10 w-10 items-center justify-center lg:h-12 lg:w-12">
@@ -237,32 +259,54 @@ export default function Header() {
           </Link>
 
           {/* Navigation desktop */}
-          <nav
-            className="mx-auto hidden items-center gap-1 rounded-full border border-violet-300/15 bg-[#1b0d38]/60 p-1.5 backdrop-blur-xl lg:flex"
-            aria-label="Navigation principale"
-          >
-            {NAV.map((item) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`relative rounded-full px-4 py-2 text-sm font-medium transition xl:px-5 ${
-                    active ? 'text-white' : 'text-white/70 hover:text-white'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-full border border-fuchsia-300/40 bg-gradient-to-r from-fuchsia-500/25 to-violet-500/25 shadow-[0_0_20px_-6px_rgba(217,70,239,0.7)]"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative">{item.label}</span>
-                </Link>
-              );
-            })}
+          <nav className="mx-auto hidden items-center gap-10 lg:flex" aria-label="Navigation principale">
+            <Link
+              href="/"
+              aria-current={pathname === '/' ? 'page' : undefined}
+              className="rounded text-[16px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+            >
+              Découvrir
+            </Link>
+            <div ref={universeMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setUniverseMenuOpen((v) => !v)}
+                aria-expanded={universeMenuOpen}
+                aria-haspopup="true"
+                className="flex items-center gap-1.5 rounded text-[16px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+              >
+                Nos univers
+                <ChevronDown className={`h-4 w-4 transition-transform ${universeMenuOpen ? 'rotate-180' : ''}`} aria-hidden />
+              </button>
+              <AnimatePresence>
+                {universeMenuOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute left-1/2 top-[calc(100%+18px)] w-72 -translate-x-1/2 rounded-2xl border border-[#F4EAE3]/10 bg-[#3a1634] p-2 shadow-2xl shadow-black/40"
+                  >
+                    {UNIVERSES.map((u) => (
+                      <Link
+                        key={u.href}
+                        href={u.href}
+                        className="block rounded-xl px-4 py-3 transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+                      >
+                        <span className="block text-[15px] font-semibold text-[#F8EEE8]">{u.label}</span>
+                        <span className="block text-sm text-[#F8EEE8]/65">{u.text}</span>
+                      </Link>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            <Link
+              href="/#comment-ca-marche"
+              className="rounded text-[16px] font-medium text-[#F8EEE8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A]"
+            >
+              Comment ça marche
+            </Link>
           </nav>
 
           {/* Actions */}
@@ -286,7 +330,7 @@ export default function Header() {
 
                 <Link
                   href={fortyOnly ? '/40plus/app' : '/explorer'}
-                  className="hidden h-11 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-violet-600 px-5 text-sm font-semibold text-white shadow-[0_8px_28px_-8px_rgba(217,70,239,0.8)] ring-1 ring-fuchsia-300/40 transition hover:brightness-110 xl:inline-flex"
+                  className="hidden h-11 items-center gap-2 rounded-full bg-gradient-to-b from-[#EDCB98] to-[#D9AE77] px-5 text-sm font-semibold text-[#3a1634] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F8EEE8] xl:inline-flex"
                 >
                   <Compass className="h-4 w-4" />
                   {fortyOnly ? 'Mon espace 40+' : 'Explorer'}
@@ -318,7 +362,7 @@ export default function Header() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -6, scale: 0.98 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 top-[calc(100%+10px)] w-60 rounded-2xl border border-violet-300/15 bg-[#1a0c38]/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-2xl"
+                        className="absolute right-0 top-[calc(100%+10px)] w-60 rounded-2xl border border-[#F4EAE3]/10 bg-[#3a1634] p-2 shadow-2xl shadow-black/50"
                       >
                         <p className="truncate px-3 pb-2 pt-1.5 text-sm font-semibold text-white">{userName}</p>
                         {accountLinks.map((item) => (
@@ -349,16 +393,15 @@ export default function Header() {
               <>
                 <Link
                   href="/auth?mode=login"
-                  className="hidden h-11 items-center whitespace-nowrap rounded-full px-3 text-sm font-medium text-white/90 transition hover:bg-white/5 lg:inline-flex xl:border xl:border-violet-300/35 xl:px-5 xl:hover:border-fuchsia-300/60"
+                  className="hidden h-12 items-center whitespace-nowrap rounded-full border border-[#E2BD8A]/70 px-6 text-[16px] font-medium text-[#F1D7B2] transition hover:border-[#E2BD8A] hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2BD8A] lg:inline-flex"
                 >
                   Connexion
                 </Link>
                 <Link
                   href="/auth?mode=register"
-                  className="group hidden h-11 items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-violet-600 px-5 text-sm font-semibold text-white shadow-[0_8px_28px_-8px_rgba(217,70,239,0.8)] ring-1 ring-fuchsia-300/40 transition hover:brightness-110 sm:inline-flex"
+                  className="hidden h-12 items-center whitespace-nowrap rounded-full bg-gradient-to-b from-[#EDCB98] to-[#D9AE77] px-6 text-[16px] font-semibold text-[#3a1634] shadow-[0_8px_24px_-10px_rgba(226,189,138,0.8)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F8EEE8] sm:inline-flex"
                 >
-                  Créer mon profil
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  Inscription
                 </Link>
               </>
             )}
@@ -395,19 +438,17 @@ export default function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -12 }}
               transition={{ duration: 0.2 }}
-              className="fixed inset-x-3 top-[72px] z-50 max-h-[calc(100vh-88px)] overflow-y-auto rounded-3xl border border-violet-300/15 bg-[#160a2e]/97 p-4 shadow-2xl shadow-black/60 backdrop-blur-2xl lg:hidden"
+              className="fixed inset-x-3 top-[72px] z-50 max-h-[calc(100vh-88px)] overflow-y-auto rounded-3xl border border-[#F4EAE3]/10 bg-[#2f1029] p-4 shadow-2xl shadow-black/60 lg:hidden"
             >
               <nav className="flex flex-col gap-1" aria-label="Navigation mobile">
-                {NAV.map((item) => {
+                {[NAV[0], ...UNIVERSES, NAV[1]].map((item) => {
                   const active = isActive(pathname, item.href);
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       className={`flex items-center justify-between rounded-2xl px-4 py-3 text-base font-medium transition ${
-                        active
-                          ? 'bg-gradient-to-r from-fuchsia-500/25 to-violet-500/20 text-white ring-1 ring-fuchsia-300/30'
-                          : 'text-white/80 hover:bg-white/5'
+                        active ? 'bg-white/[0.08] text-white ring-1 ring-[#E2BD8A]/40' : 'text-white/85 hover:bg-white/5'
                       }`}
                     >
                       {item.label}
@@ -422,7 +463,7 @@ export default function Header() {
                   <>
                     <Link
                       href={fortyOnly ? '/40plus/app' : '/explorer'}
-                      className="flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-violet-600 text-sm font-semibold text-white"
+                      className="flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#EDCB98] to-[#D9AE77] text-sm font-semibold text-[#3a1634]"
                     >
                       <Compass className="h-4 w-4" /> {fortyOnly ? 'Mon espace 40+' : 'Explorer'}
                     </Link>
@@ -454,13 +495,13 @@ export default function Header() {
                   <>
                     <Link
                       href="/auth?mode=register"
-                      className="flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-purple-600 to-violet-600 text-sm font-semibold text-white"
+                      className="flex h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-b from-[#EDCB98] to-[#D9AE77] text-sm font-semibold text-[#3a1634]"
                     >
-                      <Moon className="h-4 w-4" /> Créer mon profil
+                      Inscription
                     </Link>
                     <Link
                       href="/auth?mode=login"
-                      className="flex h-12 items-center justify-center gap-2 rounded-full border border-violet-300/30 text-sm font-medium text-white"
+                      className="flex h-12 items-center justify-center gap-2 rounded-full border border-[#E2BD8A]/70 text-sm font-medium text-[#F1D7B2]"
                     >
                       <LogIn className="h-4 w-4" /> Connexion
                     </Link>

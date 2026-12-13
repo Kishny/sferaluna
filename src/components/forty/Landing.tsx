@@ -163,7 +163,7 @@ export default function FortyLanding() {
                 <li key={s.title} className="border-t border-[#B78A63]/40 pt-5">
                   <span className={cx(fortyDisplay.className, "text-[28px] text-[#B78A63]")}>{i + 1}</span>
                   <h3 className="mt-1 text-lg font-semibold">{s.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-[#F4EAE3]/72">{s.text}</p>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-[#F4EAE3]/70">{s.text}</p>
                 </li>
               ))}
             </ol>
@@ -183,7 +183,7 @@ export default function FortyLanding() {
                     <p.icon className="mt-0.5 h-5 w-5 shrink-0 text-[#E2C29F]" aria-hidden />
                     <div>
                       <h3 className="font-semibold">{p.title}</h3>
-                      <p className="mt-1 text-[15px] leading-relaxed text-[#F4EAE3]/72">{p.text}</p>
+                      <p className="mt-1 text-[15px] leading-relaxed text-[#F4EAE3]/70">{p.text}</p>
                     </div>
                   </div>
                 ))}
@@ -211,7 +211,7 @@ export default function FortyLanding() {
                       {o.title}
                       <span className="rounded-full bg-[#653B55]/70 px-2.5 py-0.5 text-xs font-medium text-[#F4EAE3]/85">En préparation</span>
                     </h3>
-                    <p className="mt-1.5 text-[15px] leading-relaxed text-[#F4EAE3]/72">{o.text}</p>
+                    <p className="mt-1.5 text-[15px] leading-relaxed text-[#F4EAE3]/70">{o.text}</p>
                   </div>
                 </div>
               ))}
