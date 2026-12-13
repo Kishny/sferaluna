@@ -42,7 +42,6 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import Footer from "@/components/Footer";
 import MoonScene from "@/components/dashboard/MoonScene";
 import {
   ExplorerShell,
@@ -383,8 +382,6 @@ function ProfilContent() {
           )}
         </div>
       </ExplorerShell>
-
-      <Footer />
 
       {p && (
         <MediaViewer

@@ -18,7 +18,6 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, EyeOff, Flag, Heart, Layers, Lock, Moon, ShieldCheck, UserRound, Users } from "lucide-react";
 
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { useIsLoggedIn } from "@/components/site/sections";
 import { brandSerif } from "@/components/site/serif";
 import { cn } from "@/components/site/ui";
@@ -318,7 +317,6 @@ export default function Portal() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

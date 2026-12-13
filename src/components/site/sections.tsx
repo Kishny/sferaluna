@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 
 import { CityGlow, NightBackdrop, SceneArt, type SceneVariant } from "./art";
 import {
@@ -70,7 +69,6 @@ export function SiteShell({
           children
         )}
       </main>
-      <Footer />
     </>
   );
 }

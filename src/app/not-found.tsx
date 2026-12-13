@@ -10,7 +10,6 @@ import { Playfair_Display } from "next/font/google";
 import { ArrowRight, ChevronRight, CircleHelp, Compass, Home, UserRound, type LucideIcon } from "lucide-react";
 
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 
 const serif = Playfair_Display({ subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
@@ -103,7 +102,6 @@ export default function NotFound() {
           </nav>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

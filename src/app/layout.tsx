@@ -9,6 +9,7 @@ import ClientProvider from "./ClientProvider";
 import JsonLd from "@/components/JsonLd";
 import CookieConsent from "@/components/CookieConsent";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
+import Footer from "@/components/Footer";
 
 /**
  * Police principale du site.
@@ -188,7 +189,11 @@ export default function RootLayout({
       </head>
 
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <ClientProvider>{children}</ClientProvider>
+        <ClientProvider>
+          {children}
+          {/* Pied de page commun à toutes les pages (Women, 40+, portail, espaces connectés). */}
+          <Footer />
+        </ClientProvider>
         <CookieConsent />
         <ConsentAnalytics />
       </body>

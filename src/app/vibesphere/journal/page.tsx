@@ -40,7 +40,6 @@ import {
   X,
 } from "lucide-react";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { useConfirm } from "@/components/ConfirmDialog";
 import Link from "next/link";
 import { Playfair_Display } from "next/font/google";
@@ -744,9 +743,6 @@ export default function JournalPage() {
         </div>
       </main>
 
-      <div className="hidden sm:block">
-        <Footer />
-      </div>
       {confirmDialog}
 
       <MoodPlayer track={playingTrack} onClose={() => setPlayingTrack(null)} />

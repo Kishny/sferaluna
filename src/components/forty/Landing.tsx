@@ -12,7 +12,6 @@ import Link from "next/link";
 import { BadgeCheck, EyeOff, HeartHandshake, Lock, MessageCircleHeart, ShieldCheck, Sparkles, Users } from "lucide-react";
 
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { useIsLoggedIn } from "@/components/site/sections";
 import { INTENTIONS } from "@/lib/universe/forty-plus-options";
 
@@ -252,7 +251,6 @@ export default function FortyLanding() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }
