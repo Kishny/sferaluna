@@ -17,16 +17,15 @@
  * des membres.
  */
 
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 
 import Header from "@/components/Header";
 import { useIsLoggedIn } from "@/components/site/sections";
 import { brandSerif } from "@/components/site/serif";
 
-export type UniverseTab = "women" | "40plus";
+import { FK, MaskIcon, THEME, UniverseCta, UniverseHero, useUniverseTab, type UniverseTab } from "./shared";
 
-const FK = "/SferaLuna_Fonctionnalites_Assets_Individuels";
+export type { UniverseTab };
 
 /** Un visuel : chemin + point focal (object-position) pour le recadrage étroit des cartes. */
 type Visual = { src: string; position?: string } | null;
@@ -212,50 +211,6 @@ const CONTENT: Record<UniverseTab, UniverseContent> = {
   },
 };
 
-/** Couleurs par univers (palette Prune Nocturne & Rose Champagne). */
-const THEME = {
-  women: {
-    accent: "#E7A9D6",
-    iconColor: "#A24C8E",
-    iconBg: "bg-[#F6DDEC]",
-    pill: "bg-[#F4D5E8] text-[#5a1f4f] hover:bg-[#EEC3DE]",
-    ctaBtn: "bg-gradient-to-b from-[#F2C3E2] to-[#DE9FCB] text-[#3a1634]",
-    placeholder: "from-[#C792BE] via-[#A86D9E] to-[#7E4877]",
-    ring: "focus-visible:ring-[#A24C8E]",
-  },
-  "40plus": {
-    accent: "#E8BF90",
-    iconColor: "#A06B34",
-    iconBg: "bg-[#F5E6D2]",
-    pill: "bg-[#F3E1C9] text-[#5a3517] hover:bg-[#EDD3B1]",
-    ctaBtn: "bg-gradient-to-b from-[#EDCB98] to-[#D9AE77] text-[#3a1634]",
-    placeholder: "from-[#D9B48A] via-[#A97E66] to-[#6E4A5E]",
-    ring: "focus-visible:ring-[#A06B34]",
-  },
-} as const;
-
-/** Icône du kit teintée par CSS (masque) : une seule source SVG, toutes les couleurs. */
-function MaskIcon({ name, color, className = "h-5 w-5" }: { name: string; color: string; className?: string }) {
-  const url = `url(${FK}/04_icones/svg-adaptables/${name}.svg)`;
-  return (
-    <span
-      aria-hidden="true"
-      className={`inline-block shrink-0 ${className}`}
-      style={{
-        backgroundColor: color,
-        WebkitMaskImage: url,
-        maskImage: url,
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
-      }}
-    />
-  );
-}
-
 function FeatureVisual({ visual, tab, icon }: { visual: Visual; tab: UniverseTab; icon: string }) {
   if (visual) {
     return (
@@ -287,8 +242,9 @@ function FeatureCard({ feature, tab, size, className = "" }: { feature: Feature;
   const headingId = `feat-${tab}-${feature.key}`;
   return (
     <article
+      id={feature.key === "affinites" ? "circle" /* ancre historique /fonctionnalites#circle */ : feature.key}
       aria-labelledby={headingId}
-      className={`flex flex-col overflow-hidden rounded-[22px] border border-[#EAD9E1] bg-[#FCF7F8] shadow-[0_14px_34px_-24px_rgba(72,36,81,0.55)] ${className}`}
+      className={`flex scroll-mt-28 flex-col overflow-hidden rounded-[22px] border border-[#EAD9E1] bg-[#FCF7F8] shadow-[0_14px_34px_-24px_rgba(72,36,81,0.55)] ${className}`}
     >
       {/* Image entière ou presque : format paysage, comme les photos (16:9). */}
       <div className={`relative w-full shrink-0 overflow-hidden ${size === "lg" ? "aspect-[16/9] xl:aspect-[2/1]" : "aspect-[16/9]"}`}>
@@ -324,122 +280,26 @@ function FeatureCard({ feature, tab, size, className = "" }: { feature: Feature;
   );
 }
 
-const TABS: { id: UniverseTab; label: string }[] = [
-  { id: "women", label: "Women" },
-  { id: "40plus", label: "40+" },
-];
-
 export default function FeaturesPage({ initial }: { initial: UniverseTab }) {
-  const [tab, setTab] = useState<UniverseTab>(initial);
+  const [tab, select] = useUniverseTab(initial);
   const loggedIn = useIsLoggedIn();
-  const tabRefs = useRef<Record<UniverseTab, HTMLButtonElement | null>>({ women: null, "40plus": null });
   const c = CONTENT[tab];
-  const theme = THEME[tab];
   const cta = loggedIn ? c.ctaMember : c.ctaGuest;
-
-  const select = useCallback((next: UniverseTab, focus = false) => {
-    setTab(next);
-    const url = new URL(window.location.href);
-    if (next === "40plus") url.searchParams.set("univers", "40plus");
-    else url.searchParams.delete("univers");
-    window.history.replaceState(null, "", url.toString());
-    if (focus) tabRefs.current[next]?.focus();
-  }, []);
-
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-      e.preventDefault();
-      select(tab === "women" ? "40plus" : "women", true);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      select("women", true);
-    } else if (e.key === "End") {
-      e.preventDefault();
-      select("40plus", true);
-    }
-  };
 
   return (
     <>
       <Header />
       <main className="bg-[#F5EEEC] pt-16 text-[#3a1634] [font-variant-numeric:lining-nums] lg:pt-[84px]">
-        {/* ───────────── Héros ───────────── */}
-        <section className="relative isolate overflow-hidden bg-[linear-gradient(100deg,#4a1d41_0%,#56244b_40%,#3c1736_100%)]">
-          <div className="absolute inset-y-0 right-0 hidden w-[54%] md:block" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={VISUALS[tab].hero?.src ?? "none"}
-              src={VISUALS[tab].hero?.src ?? ""}
-              alt=""
-              className="h-full w-full object-cover object-[50%_30%] [mask-image:linear-gradient(90deg,transparent_0%,#000_38%)]"
-            />
-          </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`${FK}/05_decorations/moon-full.svg`}
-            alt=""
-            aria-hidden
-            className="pointer-events-none absolute left-[34%] top-6 hidden h-[200px] w-[200px] opacity-[0.12] mix-blend-screen xl:block"
-          />
-
-          <div className="relative mx-auto max-w-[1536px] px-5 pb-8 pt-8 sm:px-8 md:pr-[56%] lg:px-[90px] lg:pb-11 lg:pt-10 lg:pr-[56%]">
-            <p className="flex items-center gap-4 text-[13px] font-medium uppercase tracking-[0.2em]" style={{ color: theme.accent }}>
-              {c.eyebrow}
-              <span className="hidden h-px w-16 sm:block" style={{ backgroundColor: theme.accent }} aria-hidden />
-            </p>
-            <h1 className={`${brandSerif.className} mt-3 text-[44px] font-semibold leading-none text-[#FBF3F6] sm:text-[58px] lg:text-[66px]`}>
-              Fonctionnalités
-            </h1>
-            <p
-              className={`${brandSerif.className} mt-3 text-[23px] font-medium italic leading-tight sm:text-[28px]`}
-              style={{ color: theme.accent }}
-            >
-              {c.subtitle}
-            </p>
-            <p className="mt-4 max-w-[520px] text-[15.5px] leading-relaxed text-[#F7EAF2]/90">{c.intro}</p>
-
-            <div
-              role="tablist"
-              aria-label="Univers"
-              onKeyDown={onKeyDown}
-              className="mt-6 inline-flex rounded-full border border-white/20 bg-black/20 p-1"
-            >
-              {TABS.map((t) => {
-                const active = tab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    ref={(el) => {
-                      tabRefs.current[t.id] = el;
-                    }}
-                    role="tab"
-                    id={`tab-${t.id}`}
-                    aria-selected={active}
-                    aria-controls="panel-fonctionnalites"
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => select(t.id)}
-                    className={`h-10 rounded-full px-5 text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F7EAF2] ${
-                      active
-                        ? t.id === "women"
-                          ? "bg-[#E7A9D6] text-[#3a1634]"
-                          : "bg-[#E8BF90] text-[#3a1634]"
-                        : "text-[#F7EAF2]/85 hover:text-white"
-                    }`}
-                  >
-                    SferaLuna <span className={`${brandSerif.className} text-[17px] italic`}>{t.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Téléphone : photo sous le texte */}
-          <div className="relative h-[200px] md:hidden" aria-hidden>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={VISUALS[tab].hero?.src ?? ""} alt="" className="h-full w-full object-cover object-[50%_30%]" />
-            <div className="absolute inset-x-0 top-0 h-1/3 bg-gradient-to-b from-[#4a1d41] to-transparent" />
-          </div>
-        </section>
+        <UniverseHero
+          tab={tab}
+          onSelect={select}
+          panelId="panel-fonctionnalites"
+          title="Fonctionnalités"
+          eyebrow={c.eyebrow}
+          subtitle={c.subtitle}
+          intro={c.intro}
+          photo={VISUALS[tab].hero}
+        />
 
         {/* ───────────── Fonctionnalités ───────────── */}
         <div
@@ -467,32 +327,15 @@ export default function FeaturesPage({ initial }: { initial: UniverseTab }) {
             ))}
           </div>
 
-          {/* ───────────── Bannière finale ───────────── */}
-          <section
-            aria-labelledby="cta-fonctionnalites"
-            className="relative isolate mt-8 overflow-hidden rounded-[26px] bg-[#4a1d41] lg:mt-10"
-          >
-            <div className="absolute inset-y-0 left-0 w-full sm:w-[48%]" aria-hidden>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={VISUALS[tab].cta?.src ?? ""} alt="" className="h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-[#4a1d41]/60 sm:bg-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-[#4a1d41]/40 sm:to-[#4a1d41]" />
-            </div>
-            <div className="relative flex flex-col gap-5 px-6 py-8 sm:ml-[40%] sm:px-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:py-10">
-              <div>
-                <h2 id="cta-fonctionnalites" className={`${brandSerif.className} text-[26px] font-medium italic leading-tight text-[#FBF3F6] sm:text-[31px]`}>
-                  {c.ctaTitle}
-                </h2>
-                <p className="mt-2 text-[15.5px] text-[#F7EAF2]/90">{c.ctaText}</p>
-              </div>
-              <Link
-                href={cta.href}
-                className={`inline-flex h-[52px] shrink-0 items-center justify-center gap-3 self-start rounded-full px-7 text-[16px] font-semibold shadow-[0_10px_26px_-12px_rgba(0,0,0,0.6)] transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F8EEE8] focus-visible:ring-offset-2 focus-visible:ring-offset-[#4a1d41] lg:self-center ${theme.ctaBtn}`}
-              >
-                {cta.label}
-                <span aria-hidden>→</span>
-              </Link>
-            </div>
-          </section>
+          <UniverseCta
+            tab={tab}
+            id="cta-fonctionnalites"
+            title={c.ctaTitle}
+            text={c.ctaText}
+            cta={cta}
+            image={VISUALS[tab].cta?.src ?? ""}
+            className="mt-8 lg:mt-10"
+          />
         </div>
       </main>
     </>

@@ -35,7 +35,7 @@ import {
 
 const NAV = [
   { href: '/', label: 'Découvrir' },
-  { href: '/#comment-ca-marche', label: 'Comment ça marche' },
+  { href: '/comment-ca-marche', label: 'Comment ça marche' },
   { href: '/fonctionnalites', label: 'Fonctionnalités' },
 ];
 
@@ -310,8 +310,12 @@ export default function Header() {
             >
               Fonctionnalités
             </Link>
-            {/* Masqué entre 1024 et 1279 px faute de place ; reste dans « Découvrir » et le menu mobile. */}
-            <Link href="/#comment-ca-marche" className={`${NAV_LINK} hidden xl:inline`}>
+            {/* Masqué entre 1024 et 1279 px faute de place ; reste dans le menu mobile et le pied de page. */}
+            <Link
+              href="/comment-ca-marche"
+              aria-current={isActive(pathname, '/comment-ca-marche') ? 'page' : undefined}
+              className={`${NAV_LINK} relative hidden after:absolute after:-bottom-2 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-[#E2BD8A] after:opacity-0 after:transition aria-[current=page]:after:opacity-100 xl:inline`}
+            >
               Comment ça marche
             </Link>
           </nav>

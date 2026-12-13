@@ -45,10 +45,10 @@ const COLUMNS: Column[] = [
     ),
     links: [
       { label: 'Découvrir Women', href: '/women' },
+      { label: 'Comment ça marche', href: '/comment-ca-marche' },
       { label: 'Fonctionnalités', href: '/fonctionnalites' },
       { label: 'Événements', href: '/evenements' },
       { label: 'Communauté', href: '/communaute' },
-      { label: 'Guide & conseils', href: '/guide' },
     ],
   },
   {
@@ -61,8 +61,8 @@ const COLUMNS: Column[] = [
     ),
     links: [
       { label: 'Découvrir 40+', href: '/40plus' },
-      { label: 'Comment ça marche', href: '/40plus#fonctionnement' },
-      { label: 'Vie privée', href: '/40plus#vie-privee' },
+      { label: 'Comment ça marche', href: '/comment-ca-marche?univers=40plus' },
+      { label: 'Fonctionnalités', href: '/fonctionnalites?univers=40plus' },
       { label: 'Ce qui ouvre bientôt', href: '/40plus#ouverture' },
       { label: 'Questions fréquentes', href: '/40plus#faq-40' },
     ],

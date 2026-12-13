@@ -74,6 +74,11 @@ const publicPages = [
     priority: 0.85,
   },
   {
+    path: "/comment-ca-marche",
+    changeFrequency: "monthly",
+    priority: 0.85,
+  },
+  {
     path: "/securite",
     changeFrequency: "monthly",
     priority: 0.85,

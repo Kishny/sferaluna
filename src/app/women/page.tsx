@@ -183,8 +183,8 @@ export default function WomenHome() {
         </Container>
       </section>
 
-      {/* ───────────── Comment ça marche ───────────── */}
-      <section className="relative py-12 lg:py-14">
+      {/* ───────────── Comment ça marche (ancre : /women#comment-ca-marche) ───────────── */}
+      <section id="comment-ca-marche" className="relative scroll-mt-24 py-12 lg:py-14">
         <Container>
           <SectionHeading
             icon="moon"
