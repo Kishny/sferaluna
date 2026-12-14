@@ -5,6 +5,10 @@
 /**
  * Accueil SferaLuna 40+ (/40plus).
  * Tout ce qui est annoncé ici existe, ou est présenté comme « en préparation ».
+ * Chaque section résume, puis renvoie vers sa page dédiée de l'univers :
+ * /40plus/comment-ca-marche, /40plus/securite, /40plus/fonctionnalites,
+ * /40plus/faq. Les ancres #fonctionnement, #vie-privee, #ouverture et
+ * #faq-40 sont conservées (liens existants).
  */
 
 import { useEffect, useState } from "react";
@@ -40,6 +44,7 @@ const OPENING = [
   { icon: Users, title: "Luna Cercles et Luna Moments", text: "Des groupes d’intérêts modérés et des événements entre membres : dîners, balades, ateliers." },
 ];
 
+/** Deux questions ici ; toutes les autres sur /40plus/faq. */
 const FAQ = [
   {
     q: "Qui peut rejoindre SferaLuna 40+ ?",
@@ -49,15 +54,11 @@ const FAQ = [
     q: "Je suis déjà membre de SferaLuna Women. Que se passe-t-il ?",
     a: "Rien ne change pour vous. Si vous le souhaitez, vous pouvez rejoindre 40+ depuis Mon compte, onglet « Mes univers », et y créer un profil distinct.",
   },
-  {
-    q: "Quand pourrai-je rencontrer d’autres membres ?",
-    a: "Les fonctions de découverte et de messagerie ouvrent progressivement. Votre tableau de bord indique ce qui est disponible ; rien n’y est simulé.",
-  },
-  {
-    q: "Puis-je avoir une relation non exclusive ?",
-    a: "Oui, si elle est consentie. Vous l’indiquez dans vos intentions, et vous choisissez si cela apparaît sur votre profil.",
-  },
 ];
+
+/** Lien « en savoir plus » vers la page dédiée d'une section. */
+const MORE =
+  "mt-7 inline-flex min-h-11 items-center gap-2 rounded-full border border-[#B78A63]/60 px-5 text-[15px] font-medium text-[#F4EAE3] transition hover:border-[#E2C29F] hover:bg-[#B78A63]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C29F]";
 
 function useFortyMember(loggedIn: boolean) {
   const [member, setMember] = useState(false);
@@ -166,6 +167,9 @@ export default function FortyLanding() {
                 </li>
               ))}
             </ol>
+            <Link href="/40plus/comment-ca-marche" className={MORE}>
+              Le parcours en détail <span aria-hidden>→</span>
+            </Link>
           </div>
         </section>
 
@@ -187,6 +191,9 @@ export default function FortyLanding() {
                   </div>
                 ))}
               </div>
+              <Link href="/40plus/securite" className={MORE}>
+                Sécurité et vie privée <span aria-hidden>→</span>
+              </Link>
             </div>
           </div>
         </section>
@@ -215,6 +222,9 @@ export default function FortyLanding() {
                 </div>
               ))}
             </div>
+            <Link href="/40plus/fonctionnalites" className={MORE}>
+              Toutes les fonctionnalités 40+ <span aria-hidden>→</span>
+            </Link>
           </div>
         </section>
 
@@ -237,6 +247,9 @@ export default function FortyLanding() {
                 </details>
               ))}
             </div>
+            <Link href="/40plus/faq" className={MORE}>
+              Toutes les questions <span aria-hidden>→</span>
+            </Link>
           </div>
         </section>
 

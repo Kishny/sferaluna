@@ -1,10 +1,10 @@
-// src/app/guide/page.tsx
+// src/app/women/guide/page.tsx
 
 "use client";
 
 /**
  * Guide du débutant : les cinq étapes pour bien démarrer, quelques questions
- * fréquentes (réponses partagées avec /faq) et des conseils.
+ * fréquentes (réponses partagées avec /women/faq) et des conseils.
  *
  * Les puces de chaque étape décrivent des fonctionnalités réelles du site :
  * les tenir à jour quand une fonctionnalité change.
@@ -76,7 +76,7 @@ const STEPS: Step[] = [
     icon: UsersRound,
     scene: "rooftop",
     cta: "En savoir plus",
-    href: "/fonctionnalites#circle",
+    href: "/women/fonctionnalites#circle",
     appHref: "/circle",
   },
   {
@@ -88,7 +88,7 @@ const STEPS: Step[] = [
     icon: Music,
     scene: "river",
     cta: "Découvrir VibeSphere",
-    href: "/fonctionnalites#vibesphere",
+    href: "/women/fonctionnalites#vibesphere",
     appHref: "/vibesphere",
   },
   {
@@ -100,7 +100,7 @@ const STEPS: Step[] = [
     icon: Heart,
     scene: "night",
     cta: "Voir comment",
-    href: "/fonctionnalites#messages",
+    href: "/women/fonctionnalites#messages",
     appHref: "/matches",
   },
   {
@@ -112,8 +112,8 @@ const STEPS: Step[] = [
     icon: CalendarDays,
     scene: "hills",
     cta: "Voir les événements",
-    href: "/fonctionnalites#lunagather",
-    appHref: "/evenements",
+    href: "/women/fonctionnalites#lunagather",
+    appHref: "/women/evenements",
   },
 ];
 
@@ -227,7 +227,7 @@ export default function GuidePage() {
               <h2 className="flex items-center gap-3 text-lg font-bold text-white">
                 <HelpCircle className="h-6 w-6 text-fuchsia-300" /> Questions fréquentes
               </h2>
-              <Link href="/faq" className="inline-flex items-center gap-1.5 text-sm text-pink-300 hover:underline">
+              <Link href="/women/faq" className="inline-flex items-center gap-1.5 text-sm text-pink-300 hover:underline">
                 Voir toutes les FAQs <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -294,7 +294,7 @@ export default function GuidePage() {
             <Link href={loggedIn ? "/explorer" : "/auth?mode=register"} className={cn(BAND_PRIMARY, "rounded-full")}>
               {loggedIn ? "Explorer librement" : "Commencer maintenant"} <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/faq" className={cn(BAND_GHOST, "rounded-full bg-[#1b0d38]/60")}>
+            <Link href="/women/faq" className={cn(BAND_GHOST, "rounded-full bg-[#1b0d38]/60")}>
               Voir toutes les FAQs
             </Link>
           </div>

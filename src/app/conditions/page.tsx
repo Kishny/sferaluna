@@ -137,7 +137,7 @@ const SECTIONS: Section[] = [
         <p>Dans SferaLuna Women, l’offre gratuite permet d’utiliser le site avec des limites. Les offres payantes sont :</p>
         <Ul items={paid.map((p) => <><strong className="text-white">{p.name}</strong> : {p.price} par mois, TVA incluse.</>)} />
         <p>
-          Le contenu de chaque offre est détaillé sur la page <A href="/tarifs">Tarifs</A>. Le paiement est réalisé par Stripe : SferaLuna ne reçoit ni ne conserve vos coordonnées bancaires.
+          Le contenu de chaque offre est détaillé sur la page <A href="/women/tarifs">Tarifs</A>. Le paiement est réalisé par Stripe : SferaLuna ne reçoit ni ne conserve vos coordonnées bancaires.
         </p>
         <Ul
           items={[

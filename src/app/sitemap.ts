@@ -64,7 +64,7 @@ const publicPages = [
     priority: 0.9,
   },
   {
-    path: "/tarifs",
+    path: "/women/tarifs",
     changeFrequency: "weekly",
     priority: 0.9,
   },
@@ -83,13 +83,56 @@ const publicPages = [
     changeFrequency: "monthly",
     priority: 0.85,
   },
+  /**
+   * Pages propres à chaque univers.
+   */
+  {
+    path: "/women/fonctionnalites",
+    changeFrequency: "monthly",
+    priority: 0.85,
+  },
+  {
+    path: "/women/comment-ca-marche",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/women/faq",
+    changeFrequency: "monthly",
+    priority: 0.75,
+  },
+  {
+    path: "/women/securite",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/40plus/fonctionnalites",
+    changeFrequency: "monthly",
+    priority: 0.85,
+  },
+  {
+    path: "/40plus/comment-ca-marche",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/40plus/faq",
+    changeFrequency: "monthly",
+    priority: 0.75,
+  },
+  {
+    path: "/40plus/securite",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
   {
     path: "/valeurs",
     changeFrequency: "monthly",
     priority: 0.8,
   },
   {
-    path: "/temoignages",
+    path: "/women/temoignages",
     changeFrequency: "weekly",
     priority: 0.8,
   },
@@ -104,7 +147,7 @@ const publicPages = [
     priority: 0.65,
   },
   {
-    path: "/guide",
+    path: "/women/guide",
     changeFrequency: "monthly",
     priority: 0.75,
   },
@@ -150,12 +193,12 @@ const publicPages = [
     priority: 0.65,
   },
   {
-    path: "/evenements",
+    path: "/women/evenements",
     changeFrequency: "weekly",
     priority: 0.7,
   },
   {
-    path: "/communaute",
+    path: "/women/communaute",
     changeFrequency: "weekly",
     priority: 0.65,
   },

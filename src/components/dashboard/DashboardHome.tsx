@@ -686,7 +686,7 @@ function buildTodos(
         counts && counts.localEventsWeek > 0
           ? `${counts.localEventsWeek} rencontre${counts.localEventsWeek > 1 ? "s" : ""} dans ta ville cette semaine`
           : "Des rencontres en vrai ou en ligne",
-      href: "/evenements",
+      href: "/women/evenements",
     });
   }
 
@@ -1190,7 +1190,7 @@ function EventCard({
         icon={CalendarDays}
         iconClass="text-fuchsia-300"
         title={title}
-        action={<SeeAll href="/evenements" />}
+        action={<SeeAll href="/women/evenements" />}
       />
 
       {isLoading && !data ? (

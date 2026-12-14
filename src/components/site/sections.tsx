@@ -115,7 +115,7 @@ export const DISCOVER_ITEMS: DiscoverItem[] = [
     title: "Explorer librement",
     text: "Découvrez des profils inspirants près de chez vous et ailleurs.",
     appHref: "/explorer",
-    infoHref: "/fonctionnalites#explorer",
+    infoHref: "/women/fonctionnalites#explorer",
     scene: "night",
     visual: "search",
   },
@@ -124,7 +124,7 @@ export const DISCOVER_ITEMS: DiscoverItem[] = [
     title: "Affinités de la semaine",
     text: "Des profils sélectionnés selon vos affinités pour des rencontres plus justes.",
     appHref: "/circle",
-    infoHref: "/fonctionnalites#circle",
+    infoHref: "/women/fonctionnalites#circle",
     visual: "circle",
   },
   {
@@ -132,15 +132,15 @@ export const DISCOVER_ITEMS: DiscoverItem[] = [
     title: "Messages",
     text: "Des conversations sincères et de nouvelles rencontres.",
     appHref: "/matches",
-    infoHref: "/fonctionnalites#messages",
+    infoHref: "/women/fonctionnalites#messages",
     visual: "messages",
   },
   {
     key: "lunagather",
     title: "LunaGather",
     text: "Participez à des sorties, ateliers et événements près de chez vous.",
-    appHref: "/evenements",
-    infoHref: "/fonctionnalites#lunagather",
+    appHref: "/women/evenements",
+    infoHref: "/women/fonctionnalites#lunagather",
     scene: "rooftop",
     visual: "calendar",
   },
@@ -149,7 +149,7 @@ export const DISCOVER_ITEMS: DiscoverItem[] = [
     title: "VibePlanner",
     text: "Trouvez des lieux, des idées et des sorties qui vous ressemblent.",
     appHref: "/vibeplanner",
-    infoHref: "/fonctionnalites#vibeplanner",
+    infoHref: "/women/fonctionnalites#vibeplanner",
     scene: "dusk",
     visual: "compass",
   },
@@ -279,7 +279,7 @@ const TRUST = [
   { icon: Heart, tone: "pink" as const, title: "Communauté inclusive", text: "Toutes les femmes sont les bienvenues" },
 ];
 
-export function TrustBar({ href = "/securite" }: { href?: string }) {
+export function TrustBar({ href = "/women/securite" }: { href?: string }) {
   return (
     <motion.div {...reveal}>
       <Link

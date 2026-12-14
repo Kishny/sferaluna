@@ -302,7 +302,7 @@ export default function PremiumPanel({
             iconClass="text-fuchsia-300"
             title="Les offres SferaLuna"
             aside={
-              <Link href="/tarifs" className="text-xs font-semibold text-pink-300 hover:underline">
+              <Link href="/women/tarifs" className="text-xs font-semibold text-pink-300 hover:underline">
                 Comparer en détail
               </Link>
             }

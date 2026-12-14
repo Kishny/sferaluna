@@ -89,7 +89,7 @@ export default function DashboardSidebar({
         : "/messages",
       badge: data?.counts.unreadMessages ?? 0,
     },
-    { key: "evenements", label: "Événements", icon: CalendarDays, href: "/evenements" },
+    { key: "evenements", label: "Événements", icon: CalendarDays, href: "/women/evenements" },
     {
       key: "vibeplanner",
       label: "VibePlanner",
@@ -98,7 +98,7 @@ export default function DashboardSidebar({
       locked: features ? !features.vibePlanner : false,
     },
     { key: "vibesphere", label: "VibeSphere", icon: Orbit, href: "/vibesphere" },
-    { key: "communaute", label: "Communauté", icon: UsersRound, href: "/communaute" },
+    { key: "communaute", label: "Communauté", icon: UsersRound, href: "/women/communaute" },
   ];
 
   const accountItems: NavItem[] = [

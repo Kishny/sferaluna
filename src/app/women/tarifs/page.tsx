@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * /tarifs — quatre formules, une seule mise en avant (Premium),
+ * /women/tarifs — quatre formules, une seule mise en avant (Premium),
  * comparaison condensée, FAQ courte.
  */
 

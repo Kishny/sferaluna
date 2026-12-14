@@ -40,7 +40,7 @@ const PROMISES = [
   { icon: 'shield-check', title: 'Identité vérifiée', text: 'à l’inscription' },
 ];
 
-/** Les quatre fonctionnalités mises en avant ; les autres sont sur /fonctionnalites. */
+/** Les quatre fonctionnalités mises en avant ; les autres sont sur /women/fonctionnalites. */
 const HIGHLIGHTS = [
   {
     key: 'explorer',
@@ -148,7 +148,7 @@ export default function WomenHome() {
                 {primary.label} <span aria-hidden>→</span>
               </Link>
               <Link
-                href="/fonctionnalites"
+                href="/women/fonctionnalites"
                 className="inline-flex h-[52px] items-center justify-center rounded-full border border-[#F7EAF2]/45 px-7 text-[16px] font-medium text-[#F7EAF2] transition hover:border-[#F7EAF2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F8EEE8]"
               >
                 Les fonctionnalités
@@ -185,7 +185,7 @@ export default function WomenHome() {
               <h2 id="essentiel-titre" className={H2}>
                 L’essentiel de SferaLuna Women
               </h2>
-              <Link href="/fonctionnalites" className={MORE_LINK}>
+              <Link href="/women/fonctionnalites" className={MORE_LINK}>
                 Toutes les fonctionnalités <span aria-hidden>→</span>
               </Link>
             </div>
@@ -193,7 +193,7 @@ export default function WomenHome() {
               {HIGHLIGHTS.map((h) => (
                 <Link
                   key={h.key}
-                  href={`/fonctionnalites#${h.key}`}
+                  href={`/women/fonctionnalites#${h.key}`}
                   className={`${CARD} group flex flex-col overflow-hidden transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A24C8E] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0`}
                 >
                   <div className="relative aspect-[16/9] overflow-hidden">
@@ -220,7 +220,7 @@ export default function WomenHome() {
               <h2 id="ccm-titre" className={H2}>
                 Comment ça marche ?
               </h2>
-              <Link href="/comment-ca-marche" className={MORE_LINK}>
+              <Link href="/women/comment-ca-marche" className={MORE_LINK}>
                 Le parcours complet <span aria-hidden>→</span>
               </Link>
             </div>
@@ -254,7 +254,7 @@ export default function WomenHome() {
                 </h2>
                 <p className="mt-2 text-[15.5px] text-[#5b4658]">Un profil gratuit pour découvrir, des formules pour aller plus loin.</p>
               </div>
-              <Link href="/tarifs" className={MORE_LINK}>
+              <Link href="/women/tarifs" className={MORE_LINK}>
                 Comparer les formules <span aria-hidden>→</span>
               </Link>
             </div>
@@ -262,7 +262,7 @@ export default function WomenHome() {
               {PUBLIC_PLANS.map((plan) => (
                 <Link
                   key={plan.id}
-                  href="/tarifs"
+                  href="/women/tarifs"
                   className={`relative flex flex-col rounded-[22px] border p-4 transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A24C8E] focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5 ${
                     plan.recommended
                       ? 'border-[#A24C8E]/50 bg-[#4a1d41] text-[#FBF3F6] shadow-[0_18px_40px_-22px_rgba(74,29,65,0.9)]'
@@ -322,7 +322,7 @@ export default function WomenHome() {
                   ))}
                 </div>
               )}
-              <Link href="/temoignages" className={`${MORE_LINK} mt-5`}>
+              <Link href="/women/temoignages" className={`${MORE_LINK} mt-5`}>
                 Tous les témoignages <span aria-hidden>→</span>
               </Link>
             </section>

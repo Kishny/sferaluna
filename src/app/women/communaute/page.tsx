@@ -1,4 +1,4 @@
-// src/app/communaute/page.tsx
+// src/app/women/communaute/page.tsx
 
 "use client";
 
@@ -87,7 +87,7 @@ interface Post {
 
 const SPACES: { icon: LucideIcon; scene: SceneVariant; title: string; text: string; cta: string; href: string }[] = [
   { icon: MessageCircle, scene: "dusk", title: "Forum", text: "Échange librement sur tous les sujets : rencontres, conseils, expériences, quotidien…", cta: "Accéder au forum", href: "#discussions" },
-  { icon: UsersRound, scene: "rooftop", title: "LunaGather", text: "Participe à des événements : sorties, ateliers et rencontres entre membres.", cta: "Découvrir LunaGather", href: "/evenements" },
+  { icon: UsersRound, scene: "rooftop", title: "LunaGather", text: "Participe à des événements : sorties, ateliers et rencontres entre membres.", cta: "Découvrir LunaGather", href: "/women/evenements" },
   { icon: GraduationCap, scene: "river", title: "VibeMentor", text: "Des conseils et retours d’expérience de membres pour t’accompagner.", cta: "Explorer VibeMentor", href: "/vibementor" },
 ];
 
@@ -621,7 +621,7 @@ export default function CommunautePage() {
             <button type="button" onClick={() => setModal(true)} className={BAND_PRIMARY}>
               <Plus className="h-5 w-5" /> Nouvelle discussion
             </button>
-            <Link href="/evenements" className={BAND_GHOST}>
+            <Link href="/women/evenements" className={BAND_GHOST}>
               Découvrir LunaGather
             </Link>
           </CtaBand>
@@ -630,7 +630,7 @@ export default function CommunautePage() {
             <Link href="/auth?mode=register" className={BAND_PRIMARY}>
               Créer mon profil gratuit <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/fonctionnalites#lunagather" className={BAND_GHOST}>
+            <Link href="/women/fonctionnalites#lunagather" className={BAND_GHOST}>
               Découvrir LunaGather
             </Link>
           </CtaBand>

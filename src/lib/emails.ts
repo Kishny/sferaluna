@@ -345,7 +345,7 @@ export async function sendWinbackEmail(
     <p style="color:#666;line-height:1.6;margin:0 0 24px;">
       Réactive ton accès premium quand tu veux pour retrouver toutes tes fonctionnalités : visibilité, mode fantôme, et bien plus.
     </p>
-    ${primaryButton("Réactiver mon premium", `${APP_URL}/tarifs`)}
+    ${primaryButton("Réactiver mon premium", `${APP_URL}/women/tarifs`)}
     <p style="color:#999;font-size:13px;text-align:center;margin:0;">On serait ravies de te revoir 💜</p>
   `);
 

@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * /fonctionnalites — maquette « Fonctionnalités SferaLuna Women » (déc. 2026),
- * avec un onglet par univers.
+ * Page « Fonctionnalités » d'un univers : /women/fonctionnalites et
+ * /40plus/fonctionnalites (maquette de déc. 2026). La vue d'ensemble commune
+ * est sur /fonctionnalites (FeaturesOverview).
  *
- * - Women (par défaut) : les sept fonctionnalités disponibles, chacune
- *   avec un lien vers la page qui la porte.
- * - 40+ (?univers=40plus) : ce qui est disponible aujourd'hui (profil,
- *   vérification, confidentialité) et ce qui ouvre progressivement, marqué
+ * - Women : les sept fonctionnalités disponibles, chacune avec un lien vers
+ *   la page qui la porte.
+ * - 40+ : ce qui est disponible aujourd'hui (profil, vérification,
+ *   confidentialité) et ce qui ouvre progressivement, marqué
  *   « En préparation » sans lien : rien n'est simulé.
  *
  * Visuels : kit public/SferaLuna_Fonctionnalites_Assets_Individuels.
@@ -23,7 +24,7 @@ import Header from "@/components/Header";
 import { useIsLoggedIn } from "@/components/site/sections";
 import { brandSerif } from "@/components/site/serif";
 
-import { FK, MaskIcon, THEME, UniverseCta, UniverseHero, useUniverseTab, type UniverseTab } from "./shared";
+import { BODY, CrossLinks, FK, MAIN, MaskIcon, SoonPill, THEME, UniverseCta, UniverseHero, type UniverseTab } from "./shared";
 
 export type { UniverseTab };
 
@@ -117,7 +118,7 @@ const CONTENT: Record<UniverseTab, UniverseContent> = {
         title: "LunaGather",
         text: "Participez à des sorties et événements pour rencontrer d’autres membres en vrai.",
         icon: "lunagather",
-        cta: { label: "Voir les événements", href: "/evenements" },
+        cta: { label: "Voir les événements", href: "/women/evenements" },
       },
       {
         key: "vibeplanner",
@@ -171,7 +172,7 @@ const CONTENT: Record<UniverseTab, UniverseContent> = {
         title: "Confidentialité choisie",
         text: "Genre, orientation et situation restent masqués tant que vous ne décidez pas de les montrer.",
         icon: "lock",
-        cta: { label: "Voir comment", href: "/40plus#vie-privee" },
+        cta: { label: "Voir comment", href: "/40plus/securite#vie-privee" },
       },
     ],
     more: [
@@ -242,7 +243,7 @@ function FeatureCard({ feature, tab, size, className = "" }: { feature: Feature;
   const headingId = `feat-${tab}-${feature.key}`;
   return (
     <article
-      id={feature.key === "affinites" ? "circle" /* ancre historique /fonctionnalites#circle */ : feature.key}
+      id={tab === "women" && feature.key === "affinites" ? "circle" /* ancre historique #circle */ : feature.key}
       aria-labelledby={headingId}
       className={`flex scroll-mt-28 flex-col overflow-hidden rounded-[22px] border border-[#EAD9E1] bg-[#FCF7F8] shadow-[0_14px_34px_-24px_rgba(72,36,81,0.55)] ${className}`}
     >
@@ -262,9 +263,7 @@ function FeatureCard({ feature, tab, size, className = "" }: { feature: Feature;
         <p className="mt-2.5 text-[14.5px] leading-snug text-[#5b4658]">{feature.text}</p>
         <div className="mt-auto pt-4">
           {feature.soon ? (
-            <span className="inline-flex h-9 items-center rounded-full border border-[#D9C3A8] bg-[#FBF1E4] px-3.5 text-[13px] font-medium text-[#6b4a2a]">
-              En préparation
-            </span>
+            <SoonPill className="h-9 px-3.5" />
           ) : feature.cta ? (
             <Link
               href={feature.cta.href}
@@ -280,8 +279,19 @@ function FeatureCard({ feature, tab, size, className = "" }: { feature: Feature;
   );
 }
 
-export default function FeaturesPage({ initial }: { initial: UniverseTab }) {
-  const [tab, select] = useUniverseTab(initial);
+/** Accès croisés depuis le héros : l'autre univers, puis la vue d'ensemble. */
+const CROSS: Record<UniverseTab, { href: string; label: string; tone?: "women" | "40plus" | "portal" }[]> = {
+  women: [
+    { href: "/40plus/fonctionnalites", label: "Fonctionnalités SferaLuna 40+", tone: "40plus" },
+    { href: "/fonctionnalites", label: "Vue d’ensemble", tone: "portal" },
+  ],
+  "40plus": [
+    { href: "/women/fonctionnalites", label: "Fonctionnalités SferaLuna Women", tone: "women" },
+    { href: "/fonctionnalites", label: "Vue d’ensemble", tone: "portal" },
+  ],
+};
+
+export default function FeaturesPage({ universe: tab }: { universe: UniverseTab }) {
   const loggedIn = useIsLoggedIn();
   const c = CONTENT[tab];
   const cta = loggedIn ? c.ctaMember : c.ctaGuest;
@@ -289,26 +299,27 @@ export default function FeaturesPage({ initial }: { initial: UniverseTab }) {
   return (
     <>
       <Header />
-      <main className="bg-[#F5EEEC] pt-16 text-[#3a1634] [font-variant-numeric:lining-nums] lg:pt-[84px]">
+      <main className={MAIN}>
         <UniverseHero
-          tab={tab}
-          onSelect={select}
-          panelId="panel-fonctionnalites"
+          tone={tab}
           title="Fonctionnalités"
           eyebrow={c.eyebrow}
           subtitle={c.subtitle}
           intro={c.intro}
           photo={VISUALS[tab].hero}
-        />
+        >
+          <CrossLinks links={CROSS[tab]} />
+        </UniverseHero>
 
         {/* ───────────── Fonctionnalités ───────────── */}
-        <div
-          role="tabpanel"
-          id="panel-fonctionnalites"
-          aria-labelledby={`tab-${tab}`}
-          className="mx-auto max-w-[1536px] px-4 pb-10 pt-6 sm:px-6 lg:px-6 lg:pb-12 xl:px-8"
-        >
+        <div className={`${BODY} !pt-6`}>
           <h2 className="sr-only">Fonctionnalités de SferaLuna {tab === "women" ? "Women" : "40+"}</h2>
+          {tab === "40plus" && (
+            <p className="mb-3 flex items-center gap-2 text-[15px] font-medium text-[#5b4658]">
+              <MaskIcon name="check" color={THEME["40plus"].iconColor} />
+              Disponible aujourd’hui
+            </p>
+          )}
           <div className="grid gap-4 md:grid-cols-3 lg:gap-5">
             {c.featured.map((f) => (
               <FeatureCard key={f.key} feature={f} tab={tab} size="lg" />
@@ -316,7 +327,7 @@ export default function FeaturesPage({ initial }: { initial: UniverseTab }) {
           </div>
 
           {tab === "40plus" && (
-            <p className="mt-7 flex items-center gap-2 text-[15px] font-medium text-[#5b4658]">
+            <p id="ouverture" className="mt-7 flex scroll-mt-28 items-center gap-2 text-[15px] font-medium text-[#5b4658]">
               <MaskIcon name="progression" color={THEME["40plus"].iconColor} />
               Ce qui ouvre progressivement
             </p>

@@ -23,7 +23,7 @@ export default function TestimonialsCarousel({
   layout = "grid",
   autoPlay = false,
   autoPlayMs = 6000,
-  ctaHref = "/temoignages",
+  ctaHref = "/women/temoignages",
   ctaLabel = "Voir tous les témoignages",
 }: {
   initialTestimonials?: PublicTestimonial[];

@@ -130,7 +130,7 @@ export default function ValeursPage() {
         {/* Témoignages */}
         <div className="!mt-8 grid gap-4 lg:grid-cols-[minmax(0,300px)_1fr] lg:items-center">
           <SectionTitle icon={MessagesSquare} title="Témoignages de notre communauté" subtitle="Elles partagent leur expérience sur SferaLuna." />
-          <Link href="/temoignages" className={cn(PANEL, "group flex items-center gap-4 border-fuchsia-300/25 bg-gradient-to-r from-[#2a1158]/85 to-[#1b0d38]/85 p-5 transition hover:border-fuchsia-300/50")}>
+          <Link href="/women/temoignages" className={cn(PANEL, "group flex items-center gap-4 border-fuchsia-300/25 bg-gradient-to-r from-[#2a1158]/85 to-[#1b0d38]/85 p-5 transition hover:border-fuchsia-300/50")}>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-500/25">
               {testimonial ? <Star className="h-6 w-6 fill-amber-300 text-amber-300" /> : <UsersRound className="h-6 w-6 text-fuchsia-200" />}
             </span>

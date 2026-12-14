@@ -1,16 +1,11 @@
-import HowItWorksPage from "@/components/features/HowItWorksPage";
-import type { UniverseTab } from "@/components/features/shared";
+import HowItWorksOverview from "@/components/features/HowItWorksOverview";
 
 /**
- * /comment-ca-marche — onglets Women (par défaut) et 40+ (?univers=40plus).
- * Contenu : src/components/features/HowItWorksPage.tsx.
+ * /comment-ca-marche — fonctionnement général de SferaLuna (portail).
+ * Parcours détaillés : /women/comment-ca-marche et /40plus/comment-ca-marche.
+ * L'ancienne adresse /comment-ca-marche?univers=40plus est redirigée (301)
+ * vers /40plus/comment-ca-marche dans next.config.ts.
  */
-export default async function CommentCaMarchePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ univers?: string | string[] }>;
-}) {
-  const { univers } = await searchParams;
-  const initial: UniverseTab = univers === "40plus" ? "40plus" : "women";
-  return <HowItWorksPage initial={initial} />;
+export default function CommentCaMarchePage() {
+  return <HowItWorksOverview />;
 }

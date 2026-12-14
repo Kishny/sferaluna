@@ -1,4 +1,4 @@
-// src/app/temoignages/page.tsx
+// src/app/women/temoignages/page.tsx
 
 import Link from "next/link";
 import { ArrowRight, MessageCircle, ShieldCheck, Star, UsersRound } from "lucide-react";
@@ -14,9 +14,10 @@ import { connectDB } from "@/lib/db";
 import { Testimonial } from "@/models/Testimonial";
 
 export const metadata = buildMeta(
-  "Témoignages — Elles parlent de SferaLuna",
-  "Découvre les témoignages authentiques des membres de SferaLuna : des femmes qui ont trouvé des rencontres sincères, sûres et bienveillantes.",
-  "/temoignages"
+  "Témoignages SferaLuna Women — Elles en parlent",
+  "Les témoignages des membres de SferaLuna Women : des femmes qui ont trouvé des rencontres sincères, sûres et bienveillantes.",
+  "/women/temoignages",
+  { image: "/og-women.jpg" }
 );
 
 // Revalidation toutes les 5 minutes (les témoignages changent peu).
@@ -54,7 +55,7 @@ async function getApprovedTestimonials(): Promise<PublicTestimonial[]> {
       createdAt: t.createdAt ? new Date(t.createdAt).toISOString() : undefined,
     }));
   } catch (error) {
-    console.error("[/temoignages] getApprovedTestimonials", error);
+    console.error("[/women/temoignages] getApprovedTestimonials", error);
     return [];
   }
 }
@@ -166,7 +167,7 @@ export default async function TemoignagesPage() {
         <TestimonialSubmitSection />
 
         <CtaBand title="Prête à rejoindre la vibe ?" text="Des rencontres plus vraies, dans un espace bienveillant et sécurisé.">
-          <Link href="/fonctionnalites" className={BAND_GHOST}>
+          <Link href="/women/fonctionnalites" className={BAND_GHOST}>
             Découvrir les fonctionnalités
           </Link>
           <Link href="/auth?mode=register" className={BAND_PRIMARY}>

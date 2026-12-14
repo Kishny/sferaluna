@@ -287,7 +287,7 @@ export default function ModeFantomePage() {
                 Le Mode Fantôme est réservé aux membres avec une offre Premium ou Elite active. Passez à l’une de ces offres pour activer la navigation invisible.
               </p>
               <Link
-                href={status === "authenticated" ? "/paiement" : "/tarifs"}
+                href={status === "authenticated" ? "/paiement" : "/women/tarifs"}
                 className="mt-5 inline-flex h-12 items-center gap-2 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 px-8 font-semibold shadow-[0_16px_40px_-16px_rgba(236,72,153,0.95)] transition hover:brightness-110"
               >
                 Découvrir les offres <Sparkles className="h-5 w-5" />

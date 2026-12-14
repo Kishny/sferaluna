@@ -182,7 +182,7 @@ export default function SecurityPanel({
               <CardHead icon={Eye} title="Confidentialité" />
               <div className="space-y-2">
                 <LinkRow icon={Eye} label="Visibilité du profil et Mode Fantôme" onClick={() => onOpenTab("preferences")} />
-                <LinkRow icon={ShieldCheck} label="Conseils pour des rencontres en sécurité" href="/securite" />
+                <LinkRow icon={ShieldCheck} label="Conseils pour des rencontres en sécurité" href="/women/securite" />
                 <LinkRow icon={FileText} label="Politique de confidentialité" href="/confidentialite" />
               </div>
             </section>

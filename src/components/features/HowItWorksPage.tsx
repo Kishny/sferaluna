@@ -1,12 +1,13 @@
 "use client";
 
 /**
- * /comment-ca-marche — le parcours sur SferaLuna, avec un onglet par univers
- * (?univers=40plus pour l'onglet 40+), dans le style de /fonctionnalites.
+ * Page « Comment ça marche » d'un univers : /women/comment-ca-marche et
+ * /40plus/comment-ca-marche. Le fonctionnement général (un compte, deux
+ * univers) est sur /comment-ca-marche (HowItWorksOverview) : il n'est pas
+ * répété ici, seulement rappelé par un lien.
  *
  * - Étapes numérotées (c'est une vraie séquence).
  * - Trois repères pratiques par univers.
- * - « Une seule maison, deux univers » : commun aux deux onglets.
  *
  * 40+ : la dernière étape (rencontrer) est marquée « En préparation » ;
  * rien de ce qui n'est pas livré n'est présenté comme disponible.
@@ -18,7 +19,7 @@ import Header from "@/components/Header";
 import { useIsLoggedIn } from "@/components/site/sections";
 import { brandSerif } from "@/components/site/serif";
 
-import { FK, MaskIcon, THEME, UniverseCta, UniverseHero, useUniverseTab, type UniverseTab } from "./shared";
+import { BODY, CrossLinks, FK, MAIN, MaskIcon, SoonPill, THEME, TextLink, UniverseCta, UniverseHero, type UniverseTab } from "./shared";
 
 type Step = { icon: string; title: string; text: string; soon?: boolean };
 type Note = { icon: string; title: string; text: string; link?: { label: string; href: string } };
@@ -78,19 +79,19 @@ const CONTENT: Record<UniverseTab, Content> = {
         icon: "heart",
         title: "Gratuit pour commencer",
         text: "Un profil gratuit pour découvrir ; les formules Essentiel, Premium et Elite pour aller plus loin.",
-        link: { label: "Voir les tarifs", href: "/tarifs" },
+        link: { label: "Voir les tarifs", href: "/women/tarifs" },
       },
       {
         icon: "shield-check",
         title: "Vérification d’identité",
         text: "Pièce d’identité et selfie en direct. Un badge apparaît ensuite sur votre profil.",
-        link: { label: "La sécurité", href: "/securite" },
+        link: { label: "La sécurité", href: "/women/securite" },
       },
       {
         icon: "lock",
         title: "Vous gardez la main",
         text: "Visibilité du profil, Mode Fantôme (Premium et Elite), blocage et signalement à tout moment.",
-        link: { label: "Les fonctionnalités", href: "/fonctionnalites" },
+        link: { label: "Les fonctionnalités", href: "/women/fonctionnalites" },
       },
     ],
     ctaTitle: "Prête à vous lancer ?",
@@ -139,13 +140,13 @@ const CONTENT: Record<UniverseTab, Content> = {
         icon: "lock",
         title: "Vos informations sensibles",
         text: "Genre, orientation et situation sont facultatifs, et masqués tant que vous ne choisissez pas de les afficher.",
-        link: { label: "Vie privée", href: "/40plus#vie-privee" },
+        link: { label: "Vie privée", href: "/40plus/securite#vie-privee" },
       },
       {
         icon: "sparkles",
         title: "Ce qui ouvre ensuite",
         text: "LifeMatch, Affinités de la semaine, rencontres progressives, Luna Cercles et Moments.",
-        link: { label: "Les fonctionnalités 40+", href: "/fonctionnalites?univers=40plus" },
+        link: { label: "Les fonctionnalités 40+", href: "/40plus/fonctionnalites" },
       },
     ],
     ctaTitle: "Envie de rejoindre SferaLuna 40+ ?",
@@ -156,15 +157,19 @@ const CONTENT: Record<UniverseTab, Content> = {
   },
 };
 
-/** Commun aux deux univers (repris du portail). */
-const PRINCIPLES = [
-  { icon: "user-circle", title: "Un seul compte", text: "Vous vous connectez une fois. Votre identité est vérifiée une fois, pour tous vos univers." },
-  { icon: "home", title: "Un profil par univers", text: "Chaque univers a son propre profil, ses propres conversations et ses propres réglages." },
-  { icon: "lock", title: "Rien n’est partagé sans vous", text: "Rejoindre un second univers est un choix. Vos photos et vos échanges n’y sont jamais copiés." },
-];
+/** Accès croisés depuis le héros : l'autre univers, puis le fonctionnement général. */
+const CROSS: Record<UniverseTab, { href: string; label: string; tone?: "women" | "40plus" | "portal" }[]> = {
+  women: [
+    { href: "/40plus/comment-ca-marche", label: "Le parcours SferaLuna 40+", tone: "40plus" },
+    { href: "/comment-ca-marche", label: "Fonctionnement général", tone: "portal" },
+  ],
+  "40plus": [
+    { href: "/women/comment-ca-marche", label: "Le parcours SferaLuna Women", tone: "women" },
+    { href: "/comment-ca-marche", label: "Fonctionnement général", tone: "portal" },
+  ],
+};
 
-export default function HowItWorksPage({ initial }: { initial: UniverseTab }) {
-  const [tab, select] = useUniverseTab(initial);
+export default function HowItWorksPage({ universe: tab }: { universe: UniverseTab }) {
   const loggedIn = useIsLoggedIn();
   const c = CONTENT[tab];
   const theme = THEME[tab];
@@ -172,25 +177,20 @@ export default function HowItWorksPage({ initial }: { initial: UniverseTab }) {
   return (
     <>
       <Header />
-      <main className="bg-[#F5EEEC] pt-16 text-[#3a1634] [font-variant-numeric:lining-nums] lg:pt-[84px]">
+      <main className={MAIN}>
         <UniverseHero
-          tab={tab}
-          onSelect={select}
-          panelId="panel-comment-ca-marche"
+          tone={tab}
           title="Comment ça marche"
           eyebrow={c.eyebrow}
           subtitle={c.subtitle}
           intro={c.intro}
           photo={c.hero}
           moon={false}
-        />
-
-        <div
-          role="tabpanel"
-          id="panel-comment-ca-marche"
-          aria-labelledby={`tab-${tab}`}
-          className="mx-auto max-w-[1536px] px-4 pb-10 pt-8 sm:px-6 lg:pb-12 xl:px-8"
         >
+          <CrossLinks links={CROSS[tab]} />
+        </UniverseHero>
+
+        <div className={BODY}>
           {/* ───────────── Étapes ───────────── */}
           <section aria-labelledby="etapes-titre">
             <h2 id="etapes-titre" className={`${brandSerif.className} text-[30px] font-semibold leading-tight sm:text-[36px]`}>
@@ -219,11 +219,7 @@ export default function HowItWorksPage({ initial }: { initial: UniverseTab }) {
                     {step.title}
                   </h3>
                   <p className="mt-2 text-[14.5px] leading-snug text-[#5b4658]">{step.text}</p>
-                  {step.soon && (
-                    <span className="mt-4 inline-flex h-8 w-fit items-center rounded-full border border-[#D9C3A8] bg-[#FBF1E4] px-3 text-[13px] font-medium text-[#6b4a2a]">
-                      En préparation
-                    </span>
-                  )}
+                  {step.soon && <SoonPill className="mt-4" />}
                 </li>
               ))}
             </ol>
@@ -257,25 +253,16 @@ export default function HowItWorksPage({ initial }: { initial: UniverseTab }) {
                 </div>
               ))}
             </div>
-          </section>
-
-          {/* ───────────── Commun aux deux univers ───────────── */}
-          <section
-            aria-labelledby="maison-titre"
-            className="mt-10 rounded-[26px] bg-[linear-gradient(100deg,#4a1d41_0%,#56244b_45%,#3c1736_100%)] px-6 py-8 text-[#F7EAF2] sm:px-10 lg:py-10"
-          >
-            <h2 id="maison-titre" className={`${brandSerif.className} text-[28px] font-semibold leading-tight sm:text-[34px]`}>
-              Deux univers, une seule maison
-            </h2>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
-              {PRINCIPLES.map((p) => (
-                <div key={p.title} className="border-t border-white/15 pt-5">
-                  <MaskIcon name={p.icon} color="#E8BF90" className="h-6 w-6" />
-                  <h3 className={`${brandSerif.className} mt-3 text-[22px] font-semibold`}>{p.title}</h3>
-                  <p className="mt-1.5 text-[15px] leading-relaxed text-[#F7EAF2]/85">{p.text}</p>
-                </div>
-              ))}
-            </div>
+            <p className="mt-6 flex items-center gap-2.5 text-[15px] text-[#5b4658]">
+              <MaskIcon name="home" color={theme.iconColor} />
+              <span>
+                Un seul compte pour tous les univers, un profil distinct dans chacun :{" "}
+                <TextLink href="/comment-ca-marche" tone={tab}>
+                  le fonctionnement général de SferaLuna
+                </TextLink>
+                .
+              </span>
+            </p>
           </section>
 
           <UniverseCta

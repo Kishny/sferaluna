@@ -153,7 +153,7 @@ export default function UsageLimits() {
           </p>
           <div className="flex justify-center mt-2">
             <a
-              href="/tarifs"
+              href="/women/tarifs"
               className="text-xs text-purple-600 underline hover:text-purple-800"
             >
               Voir les offres

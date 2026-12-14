@@ -11,7 +11,17 @@
  * - Menus au clic (souris, tactile) et au clavier : Entrée/Espace ouvrent,
  *   Échap ferme et rend le focus au bouton, un clic extérieur ou la sortie
  *   du focus ferme. Aucun menu ne dépend du survol.
- * - Univers actif : déduit de l'adresse (/40plus… → 40+, sinon Women).
+ * - Navigation contextuelle : sur /women/… et /40plus/…, les menus
+ *   Fonctionnalités et Comment ça marche proposent d'abord la page de cet
+ *   univers (marquée « Univers consulté »), puis l'autre univers et la vue
+ *   d'ensemble. Sur les pages communes, la vue d'ensemble d'abord. Aucune
+ *   redirection automatique. « Nos univers » présente toujours les deux
+ *   univers et signale celui qui est consulté.
+ * - Univers consulté ≠ univers actif du compte. L'univers actif est celui de
+ *   l'espace membre où l'on se trouve (/40plus/app… → 40+, /mon-compte,
+ *   /explorer… → Women), sinon le dernier espace utilisé (mémorisé sur cet
+ *   appareil), sinon Women. Lire une page publique 40+ ne change pas
+ *   l'univers actif.
  * - Changement d'univers volontaire depuis le menu du compte. Rien n'est
  *   transféré : chaque univers garde son profil, ses photos, ses conversations.
  * - « Rejoindre SferaLuna 40+ » n'apparaît que si /api/universes indique
@@ -38,11 +48,12 @@ import {
   Check,
   ChevronDown,
   ChevronRight,
-  CircleHelp,
   Compass,
+  Crown,
   Heart,
   Info,
   Layers,
+  ListChecks,
   LogOut,
   Menu,
   MessagesSquare,
@@ -76,27 +87,58 @@ type NavLink = { href: string; label: string; text?: string; icon?: LucideIcon; 
 
 const WOMEN_LINKS: NavLink[] = [
   { href: '/women', label: 'Découvrir Women', text: 'La page de l’univers', icon: Compass },
-  { href: '/fonctionnalites', label: 'Fonctionnalités', text: 'Explorer, Affinités, Messages…', icon: Sparkles },
-  { href: '/evenements', label: 'Événements', text: 'Les sorties LunaGather', icon: CalendarDays },
-  { href: '/communaute', label: 'Communauté', text: 'Forum et entraide', icon: UsersRound },
+  { href: '/women/fonctionnalites', label: 'Fonctionnalités', text: 'Explorer, Affinités, Messages…', icon: Sparkles },
+  { href: '/women/tarifs', label: 'Tarifs', text: 'Gratuit, Essentiel, Premium, Elite', icon: Crown },
+  { href: '/women/evenements', label: 'Événements', text: 'Les sorties LunaGather', icon: CalendarDays },
+  { href: '/women/communaute', label: 'Communauté', text: 'Forum et entraide', icon: UsersRound },
+];
+
+/** Liens secondaires de l'univers (ligne sous la liste du mega menu). */
+const WOMEN_MORE: NavLink[] = [
+  { href: '/women/comment-ca-marche', label: 'Comment ça marche' },
+  { href: '/women/temoignages', label: 'Témoignages' },
+  { href: '/women/guide', label: 'Guide' },
+  { href: '/women/faq', label: 'FAQ' },
+  { href: '/women/securite', label: 'Sécurité' },
 ];
 
 const FORTY_LINKS: NavLink[] = [
   { href: '/40plus', label: 'Découvrir 40+', text: 'La page de l’univers', icon: Compass },
-  { href: '/fonctionnalites?univers=40plus', label: 'Fonctionnalités', text: 'Disponibles et à venir', icon: Sparkles },
-  { href: '/40plus#ouverture', label: 'Ce qui ouvre bientôt', text: 'LifeMatch, Cercles, Moments', icon: TrendingUp, soon: true },
-  { href: '/40plus#faq-40', label: 'Questions fréquentes', text: 'Âge, vie privée, membres Women', icon: CircleHelp },
+  { href: '/40plus/fonctionnalites', label: 'Fonctionnalités', text: 'Disponibles et en préparation', icon: Sparkles },
+  { href: '/40plus/comment-ca-marche', label: 'Comment ça marche', text: 'Compte, vérification, profil', icon: ListChecks },
+  { href: '/40plus/fonctionnalites#ouverture', label: 'Ce qui ouvre bientôt', text: 'LifeMatch, Cercles, Moments', icon: TrendingUp, soon: true },
 ];
 
-const FEATURE_LINKS: NavLink[] = [
-  { href: '/fonctionnalites', label: 'Fonctionnalités Women', text: 'Explorer, Affinités de la semaine, Messages, LunaGather, VibeSphere…' },
-  { href: '/fonctionnalites?univers=40plus', label: 'Fonctionnalités 40+', text: 'Profil, vérification, confidentialité ; le reste en préparation' },
+const FORTY_MORE: NavLink[] = [
+  { href: '/40plus/faq', label: 'FAQ' },
+  { href: '/40plus/securite', label: 'Sécurité' },
 ];
 
-const HOW_LINKS: NavLink[] = [
-  { href: '/comment-ca-marche', label: 'Comment ça marche — Women', text: 'Cinq étapes, du compte à la rencontre' },
-  { href: '/comment-ca-marche?univers=40plus', label: 'Comment ça marche — 40+', text: 'Compte, vérification d’identité, profil' },
-];
+type ContextKey = UniverseId | 'overview';
+
+/** Fonctionnalités : vue d'ensemble commune + une page par univers. */
+const FEATURE_LINKS: Record<ContextKey, NavLink> = {
+  overview: { href: '/fonctionnalites', label: 'Vue d’ensemble', text: 'Les deux univers en un coup d’œil' },
+  women: { href: '/women/fonctionnalites', label: 'Fonctionnalités Women', text: 'Explorer, Affinités de la semaine, Messages, LunaGather, VibeSphere…' },
+  '40plus': { href: '/40plus/fonctionnalites', label: 'Fonctionnalités 40+', text: 'Profil, vérification, confidentialité ; le reste en préparation' },
+};
+
+/** Comment ça marche : fonctionnement général + un parcours par univers. */
+const HOW_LINKS: Record<ContextKey, NavLink> = {
+  overview: { href: '/comment-ca-marche', label: 'Fonctionnement général', text: 'Un compte, deux univers, un profil dans chacun' },
+  women: { href: '/women/comment-ca-marche', label: 'Comment ça marche — Women', text: 'Cinq étapes, du compte à la rencontre' },
+  '40plus': { href: '/40plus/comment-ca-marche', label: 'Comment ça marche — 40+', text: 'Compte, vérification d’identité, profil' },
+};
+
+/**
+ * Ordre des liens d'un menu selon l'univers de la page : cet univers
+ * d'abord, puis l'autre, puis la vue d'ensemble ; sur une page commune,
+ * la vue d'ensemble d'abord. Aucun lien n'est retiré.
+ */
+function contextual(links: Record<ContextKey, NavLink>, page: UniverseId | null) {
+  const order: ContextKey[] = page === 'women' ? ['women', '40plus', 'overview'] : page === '40plus' ? ['40plus', 'women', 'overview'] : ['overview', 'women', '40plus'];
+  return order.map((key) => ({ key, link: links[key], tone: key === 'overview' ? undefined : (key as UniverseId), current: key === page }));
+}
 
 const ABOUT_LINKS: NavLink[] = [
   { href: '/histoire', label: 'Notre histoire' },
@@ -105,16 +147,51 @@ const ABOUT_LINKS: NavLink[] = [
   { href: '/contact', label: 'Contact' },
 ];
 
+/** Univers de la page consultée (pages publiques et espaces de l'univers). */
+function pageUniverseOf(p: string): UniverseId | null {
+  if (p === '/women' || p.startsWith('/women/')) return 'women';
+  if (p === '/40plus' || p.startsWith('/40plus/')) return '40plus';
+  return null;
+}
+
+const isFeatures = (p: string) => p === '/fonctionnalites' || p === '/women/fonctionnalites' || p === '/40plus/fonctionnalites';
+const isHow = (p: string) => p === '/comment-ca-marche' || p === '/women/comment-ca-marche' || p === '/40plus/comment-ca-marche';
+
 const MENUS: { id: MenuId; label: string; match: (p: string) => boolean }[] = [
   {
     id: 'univers',
     label: 'Nos univers',
-    match: (p) => p === '/women' || p === '/40plus' || p.startsWith('/evenements') || p.startsWith('/communaute'),
+    match: (p) =>
+      pageUniverseOf(p) !== null && !isFeatures(p) && !isHow(p) && !p.startsWith('/40plus/app') && !p.startsWith('/40plus/inscription'),
   },
-  { id: 'features', label: 'Fonctionnalités', match: (p) => p.startsWith('/fonctionnalites') },
-  { id: 'how', label: 'Comment ça marche', match: (p) => p.startsWith('/comment-ca-marche') },
+  { id: 'features', label: 'Fonctionnalités', match: isFeatures },
+  { id: 'how', label: 'Comment ça marche', match: isHow },
   { id: 'about', label: 'À propos', match: (p) => ['/histoire', '/valeurs', '/equipe', '/contact'].some((r) => p.startsWith(r)) },
 ];
+
+/** Espaces membres de chaque univers (pour l'univers actif du compte). */
+const WOMEN_SPACES = ['/mon-compte', '/explorer', '/matches', '/messages', '/circle', '/mode-fantome', '/vibesphere', '/vibementor', '/vibeplanner', '/paiement', '/verification-photo', '/connaissance', '/inscription'];
+function memberSpaceOf(p: string): UniverseId | null {
+  if (p.startsWith('/40plus/app') || p.startsWith('/40plus/inscription')) return '40plus';
+  if (WOMEN_SPACES.some((r) => p === r || p.startsWith(`${r}/`))) return 'women';
+  return null;
+}
+const ACTIVE_KEY = 'sferaluna:univers-actif';
+function readStoredUniverse(): UniverseId | null {
+  try {
+    const v = window.localStorage.getItem(ACTIVE_KEY);
+    return v === 'women' || v === '40plus' ? v : null;
+  } catch {
+    return null;
+  }
+}
+function storeUniverse(id: UniverseId) {
+  try {
+    window.localStorage.setItem(ACTIVE_KEY, id);
+  } catch {
+    /* stockage indisponible : sans conséquence */
+  }
+}
 
 /** Accent d'un lien selon l'univers (pastille de couleur). */
 const DOT: Record<UniverseId, string> = { women: 'bg-[#DEA5E1]', '40plus': 'bg-[#E8BF90]' };
@@ -142,6 +219,19 @@ function SoonBadge() {
   );
 }
 
+/** « Univers consulté » : l'univers de la page ouverte. */
+function HereBadge({ tone }: { tone?: UniverseId }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${
+        tone === '40plus' ? 'bg-[#E8BF90]/20 text-[#E8BF90]' : 'bg-[#DEA5E1]/20 text-[#DEA5E1]'
+      }`}
+    >
+      Univers consulté
+    </span>
+  );
+}
+
 /** Ligne de lien d'un menu (icône, intitulé, description, chevron). */
 function MenuRow({ link, tone, onNavigate }: { link: NavLink; tone: UniverseId; onNavigate: () => void }) {
   const Icon = link.icon;
@@ -165,12 +255,19 @@ function MenuRow({ link, tone, onNavigate }: { link: NavLink; tone: UniverseId; 
 }
 
 /** Lien simple d'un menu déroulant (avec pastille d'univers éventuelle). */
-function DropdownRow({ link, tone, onNavigate }: { link: NavLink; tone?: UniverseId; onNavigate: () => void }) {
+function DropdownRow({ link, tone, current, onNavigate }: { link: NavLink; tone?: UniverseId; current?: boolean; onNavigate: () => void }) {
   return (
-    <Link href={link.href} onClick={onNavigate} className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[#F7EAF2]/[0.06] ${FOCUS}`}>
+    <Link
+      href={link.href}
+      onClick={onNavigate}
+      className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition hover:bg-[#F7EAF2]/[0.06] ${current ? 'bg-[#F7EAF2]/[0.05]' : ''} ${FOCUS}`}
+    >
       {tone && <span className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${DOT[tone]}`} aria-hidden />}
       <span>
-        <span className="block text-[15.5px] font-semibold text-[#F7EAF2]">{link.label}</span>
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[15.5px] font-semibold text-[#F7EAF2]">
+          {link.label}
+          {current && <HereBadge tone={tone} />}
+        </span>
         {link.text && <span className="mt-0.5 block text-[14px] leading-snug text-[#F7EAF2]/80">{link.text}</span>}
       </span>
     </Link>
@@ -303,19 +400,29 @@ export default function Header() {
   const fortyMember = isMember('40plus');
   const canJoinForty = !fortyMember && Boolean(stateOf('40plus')?.eligibility?.eligible) && stateOf('40plus')?.status !== 'suspended';
 
-  /** Univers actif : celui de la page, si la personne en est membre. */
-  const inFortyArea = pathname === '/40plus' || pathname.startsWith('/40plus/');
-  const activeUniverse: UniverseId | null = inFortyArea
-    ? fortyMember
-      ? '40plus'
-      : womenMember
-        ? 'women'
-        : null
-    : womenMember
-      ? 'women'
-      : fortyMember
-        ? '40plus'
-        : null;
+  /** Univers de la page consultée (sert à la navigation, pas au compte). */
+  const pageUniverse = pageUniverseOf(pathname);
+
+  /**
+   * Univers actif du compte : l'espace membre ouvert, sinon le dernier
+   * espace utilisé sur cet appareil, sinon Women. Ne suit pas les pages
+   * publiques consultées.
+   */
+  const space = memberSpaceOf(pathname);
+  const [storedUniverse, setStoredUniverse] = useState<UniverseId | null>(null);
+  useEffect(() => {
+    setStoredUniverse(readStoredUniverse());
+  }, []);
+  useEffect(() => {
+    if (space && universes && isMember(space)) {
+      storeUniverse(space);
+      setStoredUniverse(space);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [space, universes]);
+  const pick = (id: UniverseId | null) => (id && isMember(id) ? id : null);
+  const activeUniverse: UniverseId | null =
+    pick(space) ?? pick(storedUniverse) ?? (womenMember ? 'women' : fortyMember ? '40plus' : null);
 
   /** Bouton contextuel. 40+ : l'espace membre, tant que la découverte n'est pas ouverte. */
   const primaryAction =
@@ -453,15 +560,22 @@ export default function Header() {
   const userName = session?.user?.name || 'Mon compte';
   const userImage = session?.user?.image || '';
 
+  /** Changement volontaire d'univers depuis le menu du compte. */
+  const switchTo = (id: UniverseId) => {
+    storeUniverse(id);
+    setStoredUniverse(id);
+    closeAll();
+  };
+
   /* ── Contenu partagé du menu du compte (desktop + mobile) ── */
   const cardCount = (womenMember ? 1 : 0) + (fortyMember || canJoinForty ? 1 : 0);
   const universeCards = (
     <div className="space-y-2.5">
       {womenMember && (
-        <UniverseCard id="women" mode={activeUniverse === 'women' ? 'active' : 'open'} href="/mon-compte" onNavigate={closeAll} />
+        <UniverseCard id="women" mode={activeUniverse === 'women' ? 'active' : 'open'} href="/mon-compte" onNavigate={() => switchTo('women')} />
       )}
       {fortyMember && (
-        <UniverseCard id="40plus" mode={activeUniverse === '40plus' ? 'active' : 'open'} href="/40plus/app" onNavigate={closeAll} />
+        <UniverseCard id="40plus" mode={activeUniverse === '40plus' ? 'active' : 'open'} href="/40plus/app" onNavigate={() => switchTo('40plus')} />
       )}
       {canJoinForty && <UniverseCard id="40plus" mode="join" href="/40plus/inscription" onNavigate={closeAll} />}
       {cardCount > 1 && (
@@ -487,7 +601,11 @@ export default function Header() {
       );
     }
     return (
-      <Link href={href} onClick={closeAll} className={`flex min-h-[48px] items-center justify-between gap-2 rounded-xl border border-[#C08FB8]/35 px-3 ${FOCUS}`}>
+      <Link
+        href={href}
+        onClick={() => (mode === 'join' ? closeAll() : switchTo(id))}
+        className={`flex min-h-[48px] items-center justify-between gap-2 rounded-xl border border-[#C08FB8]/35 px-3 ${FOCUS}`}
+      >
         <span className={`text-[14px] font-semibold ${text}`}>{label}{mode === 'join' && ' 40+'}</span>
         <ArrowRight className={`h-4 w-4 ${text}`} aria-hidden />
       </Link>
@@ -587,12 +705,16 @@ export default function Header() {
                             animate={{ opacity: 1, y: 0, x: '-50%' }}
                             exit={{ opacity: 0, y: -6, x: '-50%' }}
                             transition={{ duration: 0.16 }}
-                            className={`${PANEL} absolute left-1/2 top-[calc(100%+20px)] z-10 p-2 ${menu.id === 'about' ? 'w-64' : 'w-[360px]'}`}
+                            className={`${PANEL} absolute left-1/2 top-[calc(100%+20px)] z-10 p-2 ${menu.id === 'about' ? 'w-64' : 'w-[380px]'}`}
                           >
                             {menu.id === 'features' &&
-                              FEATURE_LINKS.map((l, i) => <DropdownRow key={l.href} link={l} tone={i === 0 ? 'women' : '40plus'} onNavigate={closeAll} />)}
+                              contextual(FEATURE_LINKS, pageUniverse).map((r) => (
+                                <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
+                              ))}
                             {menu.id === 'how' &&
-                              HOW_LINKS.map((l, i) => <DropdownRow key={l.href} link={l} tone={i === 0 ? 'women' : '40plus'} onNavigate={closeAll} />)}
+                              contextual(HOW_LINKS, pageUniverse).map((r) => (
+                                <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
+                              ))}
                             {menu.id === 'about' && ABOUT_LINKS.map((l) => <DropdownRow key={l.href} link={l} onNavigate={closeAll} />)}
                           </motion.div>
                         )}
@@ -612,12 +734,19 @@ export default function Header() {
                             {(['women', '40plus'] as UniverseId[]).map((id) => {
                               const women = id === 'women';
                               const Icon = women ? Heart : UsersRound;
+                              const here = pageUniverse === id;
                               return (
                                 <section
                                   key={id}
                                   aria-labelledby={`mega-${id}`}
                                   className={`relative overflow-hidden rounded-[18px] border bg-[linear-gradient(160deg,#321740_0%,#1B092E_100%)] p-5 pb-12 ${
-                                    women ? 'border-[#DEA5E1]/30' : 'border-[#E8BF90]/30'
+                                    women
+                                      ? here
+                                        ? 'border-[#DEA5E1] ring-1 ring-[#DEA5E1]/60'
+                                        : 'border-[#DEA5E1]/30'
+                                      : here
+                                        ? 'border-[#E8BF90] ring-1 ring-[#E8BF90]/60'
+                                        : 'border-[#E8BF90]/30'
                                   }`}
                                 >
                                   <div className="flex items-center gap-4">
@@ -630,8 +759,9 @@ export default function Header() {
                                       <h2 id={`mega-${id}`}>
                                         <UniverseName id={id} className="text-[28px] leading-none text-[#F7EAF2]" />
                                       </h2>
-                                      <p className="mt-1.5 text-[15px] text-[#F7EAF2]/85">
+                                      <p className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[#F7EAF2]/85">
                                         {women ? 'Rencontres entre femmes · 18+' : 'Tous genres et orientations · 40+'}
+                                        {here && <HereBadge tone={id} />}
                                       </p>
                                     </div>
                                   </div>
@@ -639,6 +769,22 @@ export default function Header() {
                                     {(women ? WOMEN_LINKS : FORTY_LINKS).map((l) => (
                                       <li key={l.href}>
                                         <MenuRow link={l} tone={id} onNavigate={closeAll} />
+                                      </li>
+                                    ))}
+                                  </ul>
+                                  <ul
+                                    aria-label={`Autres pages SferaLuna ${women ? 'Women' : '40+'}`}
+                                    className="relative z-[1] mt-3 flex flex-wrap gap-x-0.5 gap-y-1 border-t border-[#F7EAF2]/10 pt-3"
+                                  >
+                                    {(women ? WOMEN_MORE : FORTY_MORE).map((l) => (
+                                      <li key={l.href}>
+                                        <Link
+                                          href={l.href}
+                                          onClick={closeAll}
+                                          className={`inline-flex min-h-9 items-center rounded-lg px-2 text-[14.5px] font-medium text-[#F7EAF2]/90 underline-offset-4 hover:bg-[#F7EAF2]/[0.06] hover:text-white hover:underline ${FOCUS}`}
+                                        >
+                                          {l.label}
+                                        </Link>
                                       </li>
                                     ))}
                                   </ul>
@@ -889,6 +1035,7 @@ export default function Header() {
                             <span className="block text-[13.5px] text-[#F7EAF2]/80">
                               {women ? 'Rencontres entre femmes · 18+' : 'Tous genres et orientations · 40+'}
                             </span>
+                            {pageUniverse === id && <HereBadge tone={id} />}
                           </span>
                           <ArrowRight className={`h-5 w-5 shrink-0 ${women ? 'text-[#DEA5E1]' : 'text-[#E8BF90]'}`} aria-hidden />
                         </Link>
@@ -897,14 +1044,38 @@ export default function Header() {
                   </div>
                 </div>
 
+                <MobileSection icon={Layers} title="Pages des univers">
+                  {(['women', '40plus'] as UniverseId[]).map((id) => (
+                    <div key={id} className="px-1 pb-2 pt-1">
+                      <p className="flex flex-wrap items-center gap-2 px-2 pb-1 pt-1">
+                        <UniverseName id={id} className="text-[18px] text-[#F7EAF2]" />
+                        {pageUniverse === id && <HereBadge tone={id} />}
+                      </p>
+                      <ul className="grid grid-cols-2 gap-x-1">
+                        {[...(id === 'women' ? WOMEN_LINKS : FORTY_LINKS), ...(id === 'women' ? WOMEN_MORE : FORTY_MORE)].map((l) => (
+                          <li key={l.href}>
+                            <Link
+                              href={l.href}
+                              onClick={closeAll}
+                              className={`flex min-h-11 items-center gap-2 rounded-lg px-2 text-[14.5px] text-[#F7EAF2]/90 hover:bg-[#F7EAF2]/[0.06] ${FOCUS}`}
+                            >
+                              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT[id]}`} aria-hidden />
+                              {l.label.replace(/^Découvrir (Women|40\+)$/, 'Accueil')}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </MobileSection>
                 <MobileSection icon={Sparkles} title="Fonctionnalités">
-                  {FEATURE_LINKS.map((l, i) => (
-                    <DropdownRow key={l.href} link={l} tone={i === 0 ? 'women' : '40plus'} onNavigate={closeAll} />
+                  {contextual(FEATURE_LINKS, pageUniverse).map((r) => (
+                    <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
                   ))}
                 </MobileSection>
                 <MobileSection icon={MessagesSquare} title="Comment ça marche">
-                  {HOW_LINKS.map((l, i) => (
-                    <DropdownRow key={l.href} link={l} tone={i === 0 ? 'women' : '40plus'} onNavigate={closeAll} />
+                  {contextual(HOW_LINKS, pageUniverse).map((r) => (
+                    <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
                   ))}
                 </MobileSection>
                 <MobileSection icon={Info} title="À propos">

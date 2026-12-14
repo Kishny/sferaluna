@@ -560,3 +560,14 @@ Vérifier les références ProfileView / ProfileVisit :  grep -R "ProfileView" s
 grep -R "ProfileVisit" src/app src/lib src/models
 
 Vérifier les anciennes clés premium 
+⸻
+
+Architecture des pages publiques (14 déc. 2026)
+
+* Portail commun : /, /fonctionnalites (vue d'ensemble), /comment-ca-marche (fonctionnement général), /faq et /securite (pages communes, ancres #moderation et #signalement), /histoire, /valeurs, /equipe, /contact, pages légales.
+* SferaLuna Women : /women, /women/fonctionnalites, /women/comment-ca-marche, /women/tarifs, /women/evenements, /women/communaute, /women/temoignages, /women/guide, /women/faq, /women/securite.
+* SferaLuna 40+ : /40plus, /40plus/fonctionnalites, /40plus/comment-ca-marche, /40plus/faq, /40plus/securite (pas de pages Événements ni Communauté tant que ces fonctions sont en préparation).
+* Redirections 301 (next.config.ts) : /tarifs, /evenements, /communaute, /temoignages, /guide → /women/… ; /fonctionnalites?univers=40plus et /comment-ca-marche?univers=40plus → /40plus/…
+* Les réponses d'API gardent upgradeUrl "/tarifs" (contrat iOS), redirigé vers /women/tarifs.
+* Composants : src/components/features (shared, FeaturesPage, HowItWorksPage, FeaturesOverview, HowItWorksOverview, CommonHelp, FortyHelp).
+* Header : navigation contextuelle selon l'univers de la page ; l'univers actif du compte suit l'espace membre ouvert, pas la page publique consultée.

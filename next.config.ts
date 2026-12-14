@@ -14,7 +14,32 @@ const nextConfig: NextConfig = {
 
   // Anciennes adresses : la page « Commencer » a été supprimée.
   async redirects() {
-    return [{ source: "/commencer", destination: "/", permanent: true }];
+    // Pages déplacées sous leur univers (déc. 2026) : 301 explicites.
+    // Les pages communes (/fonctionnalites, /comment-ca-marche, /faq,
+    // /securite) restent en place ; seul leur ancien lien vers l'onglet 40+
+    // (?univers=40plus) est redirigé. Next.js reporte la requête sur la
+    // destination (?univers=40plus y est sans effet ; la balise canonique de
+    // la page reste l'adresse sans paramètre). Les routes /api/* ne changent pas.
+    const moved = (from: string, to: string) => [
+      { source: from, destination: to, statusCode: 301 as const },
+      { source: `${from}/:path*`, destination: `${to}/:path*`, statusCode: 301 as const },
+    ];
+    const fortyTab = (from: string, to: string) => ({
+      source: from,
+      has: [{ type: "query" as const, key: "univers", value: "40plus" }],
+      destination: to,
+      statusCode: 301 as const,
+    });
+    return [
+      { source: "/commencer", destination: "/", permanent: true },
+      ...moved("/tarifs", "/women/tarifs"),
+      ...moved("/evenements", "/women/evenements"),
+      ...moved("/communaute", "/women/communaute"),
+      ...moved("/temoignages", "/women/temoignages"),
+      ...moved("/guide", "/women/guide"),
+      fortyTab("/fonctionnalites", "/40plus/fonctionnalites"),
+      fortyTab("/comment-ca-marche", "/40plus/comment-ca-marche"),
+    ];
   },
 
   async headers() {

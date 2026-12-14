@@ -29,11 +29,26 @@ test.describe("Pages publiques — chargement", () => {
   });
 
   test("la page tarifs affiche les quatre offres", async ({ page }) => {
-    await page.goto("/tarifs");
+    await page.goto("/women/tarifs");
 
     // Une carte par offre, avec le nom de l'offre en titre (h2).
     for (const name of [/^gratuit$/i, /^essentiel$/i, /^premium$/i, /^elite$/i]) {
       await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+  });
+
+  test("les anciennes adresses des pages Women redirigent", async ({ page }) => {
+    for (const [from, to] of [
+      ["/tarifs", "/women/tarifs"],
+      ["/evenements", "/women/evenements"],
+      ["/communaute", "/women/communaute"],
+      ["/temoignages", "/women/temoignages"],
+      ["/guide", "/women/guide"],
+      ["/fonctionnalites?univers=40plus", "/40plus/fonctionnalites"],
+      ["/comment-ca-marche?univers=40plus", "/40plus/comment-ca-marche"],
+    ]) {
+      await page.goto(from);
+      await expect(page).toHaveURL(new RegExp(`${to.replace(/[+]/g, "\\+")}(\\?|$)`));
     }
   });
 

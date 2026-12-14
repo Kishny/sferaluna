@@ -13,8 +13,10 @@
  * - Téléphone et tablette : tuiles d'univers, deux accordions côte à côte,
  *   newsletter, engagements, mentions.
  *
- * La colonne 40+ ne pointe que vers des sections qui existent sur /40plus :
- * aucune fonctionnalité à venir n'est présentée comme disponible.
+ * Colonnes Women et 40+ : les pages de chaque univers (/women/…, /40plus/…).
+ * Colonne Aide : les pages communes /faq et /securite, qui renvoient vers
+ * celles de chaque univers. Aucune fonctionnalité 40+ à venir n'est
+ * présentée comme disponible.
  * Confidentialité, Conditions, Cookies et Accessibilité sont dans la ligne
  * du bas, pour ne pas les répéter dans la colonne Aide.
  */
@@ -45,10 +47,12 @@ const COLUMNS: Column[] = [
     ),
     links: [
       { label: 'Découvrir Women', href: '/women' },
-      { label: 'Comment ça marche', href: '/comment-ca-marche' },
-      { label: 'Fonctionnalités', href: '/fonctionnalites' },
-      { label: 'Événements', href: '/evenements' },
-      { label: 'Communauté', href: '/communaute' },
+      { label: 'Fonctionnalités', href: '/women/fonctionnalites' },
+      { label: 'Comment ça marche', href: '/women/comment-ca-marche' },
+      { label: 'Tarifs', href: '/women/tarifs' },
+      { label: 'Événements', href: '/women/evenements' },
+      { label: 'Communauté', href: '/women/communaute' },
+      { label: 'Témoignages', href: '/women/temoignages' },
     ],
   },
   {
@@ -61,10 +65,10 @@ const COLUMNS: Column[] = [
     ),
     links: [
       { label: 'Découvrir 40+', href: '/40plus' },
-      { label: 'Comment ça marche', href: '/comment-ca-marche?univers=40plus' },
-      { label: 'Fonctionnalités', href: '/fonctionnalites?univers=40plus' },
-      { label: 'Ce qui ouvre bientôt', href: '/40plus#ouverture' },
-      { label: 'Questions fréquentes', href: '/40plus#faq-40' },
+      { label: 'Fonctionnalités', href: '/40plus/fonctionnalites' },
+      { label: 'Comment ça marche', href: '/40plus/comment-ca-marche' },
+      { label: 'Questions fréquentes', href: '/40plus/faq' },
+      { label: 'Sécurité', href: '/40plus/securite' },
     ],
   },
   {
@@ -72,9 +76,10 @@ const COLUMNS: Column[] = [
     icon: `${KIT}/icons/ivory/layers.svg`,
     title: 'SferaLuna',
     links: [
+      { label: 'Fonctionnalités', href: '/fonctionnalites' },
+      { label: 'Comment ça marche', href: '/comment-ca-marche' },
       { label: 'Notre histoire', href: '/histoire' },
       { label: 'Nos valeurs', href: '/valeurs' },
-      { label: 'Témoignages', href: '/temoignages' },
       { label: 'Équipe', href: '/equipe' },
       { label: 'Contact', href: '/contact' },
     ],

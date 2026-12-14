@@ -154,7 +154,7 @@ function Dashboard() {
           <h2 id="securite-titre" className="font-semibold">Avant une première rencontre</h2>
           <p className="mt-1 text-[15px] leading-relaxed text-[#F4EAE3]/75">
             Choisissez un lieu public, prévenez un proche, gardez votre propre moyen de transport, et ne partagez jamais
-            d’argent ni de coordonnées bancaires. <Link href="/securite" className="text-[#E2C29F] underline-offset-4 hover:underline">Nos conseils de sécurité</Link>
+            d’argent ni de coordonnées bancaires. <Link href="/40plus/securite" className="text-[#E2C29F] underline-offset-4 hover:underline">Nos conseils de sécurité</Link>
           </p>
         </div>
       </section>

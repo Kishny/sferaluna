@@ -79,7 +79,7 @@ const PAGE_SHORTCUTS: PageShortcut[] = [
   { label: "Explorer librement", keywords: "explorer librement parcourir profils", icon: Compass, href: "/explorer/libre" },
   { label: "Mes messages", keywords: "matchs messages conversations discussion", icon: MessageSquareText, href: "/messages" },
   { label: "Affinités de la semaine", keywords: "affinites selection semaine six profils", icon: Sparkles, href: "/circle" },
-  { label: "Événements", keywords: "evenements sorties apero rencontres lieux", icon: CalendarDays, href: "/evenements" },
+  { label: "Événements", keywords: "evenements sorties apero rencontres lieux", icon: CalendarDays, href: "/women/evenements" },
   { label: "VibePlanner", keywords: "vibeplanner rendez-vous date idee", icon: Sparkles, href: "/vibeplanner" },
   { label: "Mode Fantôme", keywords: "mode fantome invisible discret", icon: Eye, href: "/mode-fantome" },
   { label: "Mon profil", keywords: "profil photos bio modifier", icon: User, tab: "profil" },
@@ -222,7 +222,7 @@ function SearchBox({
     inputRef.current?.blur();
 
     if (result.kind === "profile") router.push(`/profil/${result.id}`);
-    else if (result.kind === "event") router.push(`/evenements#${result.id}`);
+    else if (result.kind === "event") router.push(`/women/evenements#${result.id}`);
     else if (result.tab) onNavigateTab(result.tab);
     else if (result.href) router.push(result.href);
   };
