@@ -45,18 +45,20 @@ export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
 
   title: {
-    default: "SferaLuna — Site de rencontres premium pour femmes",
+    default: "SferaLuna — Chaque rencontre a son univers",
     template: "%s | SferaLuna",
   },
 
   description:
-    "SferaLuna est le site de rencontres premium pensé pour les femmes françaises. Sécurité, authenticité et affinités profondes. Rejoignez une communauté bienveillante.",
+    "SferaLuna réunit deux univers de rencontres : SferaLuna Women, entre femmes dès 18 ans, et SferaLuna 40+, pour les adultes de 40 ans et plus, tous genres et toutes orientations. Identité vérifiée, rencontres sincères et bienveillantes.",
 
   keywords: [
     "site de rencontres",
     "rencontres femmes",
     "rencontres lesbiennes",
     "rencontres WLW",
+    "rencontres après 40 ans",
+    "rencontres 40 ans et plus",
     "site de rencontres premium",
     "rencontres authentiques",
     "SferaLuna",
@@ -88,9 +90,9 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 
   openGraph: {
-    title: "SferaLuna — Site de rencontres premium pour femmes",
+    title: "SferaLuna — Chaque rencontre a son univers",
     description:
-      "SferaLuna est le site de rencontres premium pensé pour les femmes françaises. Sécurité, authenticité et affinités profondes.",
+      "Deux univers de rencontres : SferaLuna Women, entre femmes dès 18 ans, et SferaLuna 40+, dès 40 ans, tous genres. Identité vérifiée.",
     url: baseUrl,
     siteName: "SferaLuna",
     images: [
@@ -98,7 +100,7 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "SferaLuna — Site de rencontres premium",
+        alt: "SferaLuna — Chaque rencontre a son univers : Women et 40+",
       },
     ],
     locale: "fr_FR",
@@ -107,9 +109,9 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title: "SferaLuna — Site de rencontres premium pour femmes",
+    title: "SferaLuna — Chaque rencontre a son univers",
     description:
-      "Rejoignez SferaLuna, la communauté de rencontres premium pensée pour les femmes françaises.",
+      "Deux univers de rencontres : SferaLuna Women, entre femmes dès 18 ans, et SferaLuna 40+, dès 40 ans, tous genres.",
     images: ["/og-image.jpg"],
     creator: "@sferaluna",
   },
@@ -140,7 +142,7 @@ const organizationJsonLd = {
   url: baseUrl,
   logo: `${baseUrl}/logo-sferaluna.png`,
   description:
-    "Site de rencontres premium pensé pour les femmes françaises. Sécurité, authenticité et affinités profondes.",
+    "Site de rencontres premium à deux univers : SferaLuna Women (entre femmes, dès 18 ans) et SferaLuna 40+ (dès 40 ans, tous genres et orientations).",
   foundingDate: "2024",
   address: {
     "@type": "PostalAddress",
@@ -157,7 +159,7 @@ const websiteJsonLd = {
   "@type": "WebSite",
   name: "SferaLuna",
   url: baseUrl,
-  description: "Site de rencontres premium pour femmes — France",
+  description: "Rencontres sincères en deux univers : SferaLuna Women et SferaLuna 40+ — France",
   inLanguage: "fr-FR",
   potentialAction: {
     "@type": "SearchAction",

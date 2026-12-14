@@ -5,10 +5,13 @@
 /**
  * Conditions générales d'utilisation.
  *
- * Le contenu décrit le fonctionnement réel du site (accès réservé aux femmes
- * majeures (18 ans et plus), vérification d'identité, offres et prix repris de
- * PUBLIC_PLANS, modération, suppression de compte). Texte juridique : à faire
- * relire avant toute modification de fond.
+ * Le contenu décrit le fonctionnement réel du site : deux univers
+ * (SferaLuna Women, réservé aux femmes majeures dès 18 ans ; SferaLuna 40+,
+ * adultes de 40 ans et plus, tous genres), vérification d'identité, offres et
+ * prix repris de PUBLIC_PLANS (Women), modération, suppression de compte.
+ * Rédigées au vouvoiement, sans accord de genre, puisqu'elles s'appliquent
+ * aux deux univers. Texte juridique : à faire relire avant toute
+ * modification de fond.
  */
 
 import { useEffect, useState, type ReactNode } from "react";
@@ -32,7 +35,6 @@ import {
   Target,
   UserCheck,
   UserX,
-  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 
@@ -40,7 +42,7 @@ import { Container, SiteShell } from "@/components/site/sections";
 import { PUBLIC_PLANS } from "@/components/site/plans";
 import { ScriptNote, cn } from "@/components/site/ui";
 
-const UPDATED = "2 octobre 2026";
+const UPDATED = "14 décembre 2026";
 const CONTACT = "contact@sferaluna.com";
 const PANEL = "rounded-3xl border border-violet-300/[0.16] bg-[#1b0d38]/80 backdrop-blur-xl";
 
@@ -67,14 +69,14 @@ const SECTIONS: Section[] = [
     short: "Objet",
     title: "Objet des conditions",
     icon: Target,
-    summary: "Ces CGU définissent les règles d’utilisation de SferaLuna, les services proposés et les droits et obligations de chaque membre.",
+    summary: "Ces CGU définissent les règles d’utilisation de SferaLuna et de ses deux univers, Women et 40+, les services proposés et les droits et obligations de chaque membre.",
     details: (
       <>
         <p>
-          Les présentes conditions générales d’utilisation (CGU) s’appliquent au site sferaluna.com et à ses services. L’éditeur du site est indiqué dans les{" "}
-          <A href="/mentions-legales">mentions légales</A>.
+          Les présentes conditions générales d’utilisation (CGU) s’appliquent au site sferaluna.com et à ses services, dans ses deux univers : SferaLuna Women et SferaLuna 40+.
+          L’éditeur du site est indiqué dans les <A href="/mentions-legales">mentions légales</A>.
         </p>
-        <p>En créant un compte, tu acceptes ces conditions. Si elles évoluent de façon importante, tu en seras informée avant leur entrée en vigueur.</p>
+        <p>En créant un compte, vous acceptez ces conditions. Si elles évoluent de façon importante, nous vous en informerons avant leur entrée en vigueur.</p>
       </>
     ),
   },
@@ -82,15 +84,17 @@ const SECTIONS: Section[] = [
     short: "Accès au service",
     title: "Accès au service",
     icon: UserCheck,
-    summary: "SferaLuna Women est réservé aux femmes majeures, de 18 ans et plus. Tu t’engages à fournir des informations exactes et à maintenir un compte à jour.",
+    summary: "SferaLuna Women est réservé aux femmes majeures, dès 18 ans. SferaLuna 40+ est ouvert aux adultes de 40 ans et plus, tous genres et toutes orientations.",
     details: (
       <Ul
         items={[
-          "L’inscription est réservée aux femmes majeures, âgées de 18 ans et plus.",
-          "Une vérification d’identité (pièce d’identité et selfie, réalisée par Stripe Identity) est demandée pour accéder à ton compte.",
-          "Tu peux aussi faire vérifier tes photos par un selfie pris en direct : c’est facultatif et soumis à ton consentement.",
-          "Un seul compte par personne. Tes identifiants sont personnels : ne les partage pas.",
-          "Les informations de ton profil doivent être exactes. Un compte contenant de fausses informations peut être suspendu.",
+          "Un seul compte par personne. Il peut donner accès à un univers ou aux deux ; chaque univers a son propre profil, et rien n’est partagé d’un univers à l’autre sans votre choix.",
+          <><strong className="text-white">SferaLuna Women</strong> : réservé aux femmes majeures, âgées de 18 ans et plus. Une vérification d’identité (pièce d’identité et selfie, réalisée par Stripe Identity) est demandée pour accéder à votre compte.</>,
+          <><strong className="text-white">SferaLuna 40+</strong> : ouvert aux adultes âgés de 40 ans et plus, quels que soient leur genre et leur orientation. La vérification d’identité est obligatoire avant de rejoindre 40+ : la date de naissance figurant sur votre pièce d’identité confirme votre âge.</>,
+          "Être membre d’un univers ne donne pas automatiquement accès à l’autre : rejoindre un univers est toujours un choix de votre part.",
+          "Certaines fonctions de SferaLuna 40+ ouvrent progressivement. Tant qu’elles ne sont pas disponibles, elles sont signalées comme « en préparation ».",
+          "Vous pouvez aussi faire vérifier vos photos par un selfie pris en direct : c’est facultatif et soumis à votre consentement.",
+          "Vos identifiants sont personnels : ne les partagez pas. Les informations de votre profil doivent être exactes ; un compte contenant de fausses informations peut être suspendu.",
         ]}
       />
     ),
@@ -102,18 +106,22 @@ const SECTIONS: Section[] = [
     summary: "Nous encourageons le respect, la bienveillance et l’authenticité. Tout comportement inapproprié, harcèlement ou contenu illicite est strictement interdit.",
     details: (
       <>
-        <p>En utilisant SferaLuna, tu t’engages à :</p>
+        <p>En utilisant SferaLuna, vous vous engagez à :</p>
         <Ul
           items={[
             "respecter les autres membres en toutes circonstances ;",
-            "ne publier que des photos et vidéos de toi, et aucun contenu offensant, illégal ou trompeur ;",
+            "ne publier que des photos et vidéos de vous, et aucun contenu offensant, illégal ou trompeur ;",
             "ne pas harceler, menacer ou intimider ;",
+            "respecter les choix de chacun : orientation, intentions, rythme, et ce que chaque membre accepte de montrer ;",
             "ne pas utiliser la plateforme à des fins commerciales ou de démarchage ;",
             "signaler tout comportement inapproprié avec les outils prévus.",
           ]}
         />
         <p>
-          Un filtre bloque automatiquement les messages clairement abusifs, et chaque signalement est examiné par l’équipe de modération. Tu peux aussi bloquer une membre à tout moment.
+          Dans SferaLuna 40+, les relations non exclusives sont acceptées lorsqu’elles sont consenties par toutes les personnes concernées. Votre situation et vos intentions doivent être présentées de façon honnête.
+        </p>
+        <p>
+          Un filtre bloque automatiquement les messages clairement abusifs, et chaque signalement est examiné par l’équipe de modération. Vous pouvez aussi bloquer un ou une membre à tout moment.
           Le détail est sur la page <A href="/securite#moderation">Sécurité</A>.
         </p>
       </>
@@ -123,22 +131,25 @@ const SECTIONS: Section[] = [
     short: "Abonnements",
     title: "Abonnements et paiements",
     icon: Crown,
-    summary: "SferaLuna propose une offre gratuite et des offres Essentiel, Premium et Elite. Les paiements sont sécurisés par Stripe, avec un renouvellement mensuel, annulable à tout moment.",
+    summary: "SferaLuna Women propose une offre gratuite et des offres Essentiel, Premium et Elite. Les paiements sont sécurisés par Stripe, avec un renouvellement mensuel, annulable à tout moment.",
     details: (
       <>
-        <p>L’offre gratuite permet d’utiliser le site avec des limites. Les offres payantes sont :</p>
+        <p>Dans SferaLuna Women, l’offre gratuite permet d’utiliser le site avec des limites. Les offres payantes sont :</p>
         <Ul items={paid.map((p) => <><strong className="text-white">{p.name}</strong> : {p.price} par mois, TVA incluse.</>)} />
         <p>
-          Le contenu de chaque offre est détaillé sur la page <A href="/tarifs">Tarifs</A>. Le paiement est réalisé par Stripe : SferaLuna ne reçoit ni ne conserve tes coordonnées bancaires.
+          Le contenu de chaque offre est détaillé sur la page <A href="/tarifs">Tarifs</A>. Le paiement est réalisé par Stripe : SferaLuna ne reçoit ni ne conserve vos coordonnées bancaires.
         </p>
         <Ul
           items={[
             "L’abonnement est sans engagement et se renouvelle automatiquement chaque mois.",
-            "Tu peux l’annuler ou le mettre en pause à tout moment depuis Mon compte → Premium. Après une annulation, tu gardes tes avantages jusqu’à la fin de la période déjà payée.",
-            "Droit de rétractation : au moment du paiement, tu demandes l’accès immédiat à ton abonnement et tu renonces expressément à ton droit de rétractation de 14 jours, en cochant la case prévue à cet effet.",
+            "Vous pouvez l’annuler ou le mettre en pause à tout moment depuis Mon compte → Premium. Après une annulation, vous gardez vos avantages jusqu’à la fin de la période déjà payée.",
+            "Droit de rétractation : au moment du paiement, vous demandez l’accès immédiat à votre abonnement et vous renoncez expressément à votre droit de rétractation de 14 jours, en cochant la case prévue à cet effet.",
             "Une période entamée n’est pas remboursée, sauf obligation légale.",
           ]}
         />
+        <p>
+          SferaLuna 40+ ne propose pas d’offre payante à ce jour. Si une offre est créée, son contenu et son prix seront présentés avant toute souscription, et ces conditions seront mises à jour.
+        </p>
       </>
     ),
   },
@@ -151,8 +162,8 @@ const SECTIONS: Section[] = [
       <>
         <p>Toute reproduction ou réutilisation du site, de son logo, de ses textes ou de son code sans autorisation écrite est interdite.</p>
         <p>
-          Les photos, vidéos et textes que tu publies restent les tiens. Tu autorises SferaLuna à les afficher aux autres membres, uniquement pour faire fonctionner le service et selon la visibilité que tu as choisie.
-          Cette autorisation prend fin quand tu retires le contenu ou supprimes ton compte.
+          Les photos, vidéos et textes que vous publiez restent les vôtres. Vous autorisez SferaLuna à les afficher aux autres membres de l’univers concerné, uniquement pour faire fonctionner le service et selon la visibilité que vous avez choisie.
+          Cette autorisation prend fin quand vous retirez le contenu ou supprimez votre compte.
         </p>
       </>
     ),
@@ -161,13 +172,14 @@ const SECTIONS: Section[] = [
     short: "Résiliation",
     title: "Résiliation de compte",
     icon: UserX,
-    summary: "Tu peux supprimer ton compte à tout moment depuis ton espace. SferaLuna peut suspendre ou résilier un compte en cas d’abus ou de non-respect des CGU.",
+    summary: "Vous pouvez quitter un univers ou supprimer votre compte à tout moment depuis votre espace. SferaLuna peut suspendre ou résilier un compte en cas d’abus ou de non-respect des CGU.",
     details: (
       <Ul
         items={[
-          "Tu peux supprimer ton compte depuis Mon compte → Sécurité. Ton profil, tes photos et vidéos, tes matchs et tes messages envoyés sont alors effacés, et un abonnement en cours n’est pas renouvelé.",
-          "En cas de non-respect de ces conditions, SferaLuna peut suspendre ou fermer un compte. La décision est motivée ; elle est immédiate en cas de manquement grave (harcèlement, usurpation d’identité, contenu illicite).",
-          <>Tu peux contester une décision en écrivant à <a href={`mailto:${CONTACT}`} className="text-pink-300 hover:underline">{CONTACT}</a>.</>,
+          "Vous pouvez supprimer votre compte depuis Mon compte → Sécurité. Vos profils, photos et vidéos, matchs et messages envoyés sont alors effacés, et un abonnement en cours n’est pas renouvelé.",
+          "Vous pouvez quitter SferaLuna 40+ sans supprimer votre compte : votre profil 40+ est alors effacé, et votre compte Women, si vous en avez un, ne change pas.",
+          "En cas de non-respect de ces conditions, SferaLuna peut suspendre ou fermer un compte, ou l’accès à un univers. La décision est motivée ; elle est immédiate en cas de manquement grave (harcèlement, usurpation d’identité, fausse déclaration d’âge, contenu illicite).",
+          <>Vous pouvez contester une décision en écrivant à <a href={`mailto:${CONTACT}`} className="text-pink-300 hover:underline">{CONTACT}</a>.</>,
         ]}
       />
     ),
@@ -182,7 +194,7 @@ const SECTIONS: Section[] = [
         <p>
           Vérifications, modération et outils de signalement réduisent les risques sans pouvoir garantir l’absence totale de comportements malveillants. Chaque membre reste responsable de ses propos, de ses contenus et de ses rencontres.
         </p>
-        <p>Pour une première rencontre, privilégie un lieu public et préviens une proche. Le service peut être interrompu ponctuellement pour maintenance.</p>
+        <p>Pour une première rencontre, privilégiez un lieu public et prévenez une personne de confiance. Le service peut être interrompu ponctuellement pour maintenance.</p>
       </>
     ),
   },
@@ -193,7 +205,7 @@ const SECTIONS: Section[] = [
     summary: "Les présentes conditions sont régies par le droit français. En cas de litige, les tribunaux français seront compétents.",
     details: (
       <p>
-        En cas de désaccord, écris-nous d’abord : nous chercherons une solution amiable. À défaut, le litige relève des tribunaux français compétents ; en tant que consommatrice, tu peux saisir le tribunal de ton domicile.
+        En cas de désaccord, écrivez-nous d’abord : nous chercherons une solution amiable. À défaut, le litige relève des tribunaux français compétents ; en tant que consommateur ou consommatrice, vous pouvez saisir le tribunal de votre domicile.
       </p>
     ),
   },
@@ -201,27 +213,27 @@ const SECTIONS: Section[] = [
     short: "Contact",
     title: "Contact",
     icon: Mail,
-    summary: "Pour toute question concernant ces conditions, notre équipe est à ta disposition.",
+    summary: "Pour toute question concernant ces conditions, notre équipe est à votre disposition.",
     details: (
       <p>
-        Tu peux aussi utiliser le <A href="/contact">formulaire de contact</A>. Le traitement de tes données est décrit dans la <A href="/confidentialite">politique de confidentialité</A>.
+        Vous pouvez aussi utiliser le <A href="/contact">formulaire de contact</A>. Le traitement de vos données est décrit dans la <A href="/confidentialite">politique de confidentialité</A>.
       </p>
     ),
   },
 ];
 
 const KEY_POINTS: { icon?: LucideIcon; badge?: string; text: string }[] = [
-  { badge: "18+", text: "Réservé aux femmes majeures" },
+  { badge: "18+", text: "Women : femmes majeures, dès 18 ans" },
+  { badge: "40+", text: "40+ : adultes de 40 ans et plus, tous genres" },
   { icon: ShieldCheck, text: "Respect et bienveillance obligatoires" },
   { icon: Crown, text: "Abonnements clairs et sans engagement" },
-  { icon: UsersRound, text: "Une communauté vérifiée et modérée" },
 ];
 
 const COMMITMENTS: { icon: LucideIcon; text: string }[] = [
   { icon: UserCheck, text: "Identité vérifiée à l’inscription" },
   { icon: Flag, text: "Signalement facile des contenus inappropriés" },
-  { icon: Lock, text: "Protection de tes données" },
-  { icon: Headphones, text: "Une équipe à ton écoute" },
+  { icon: Lock, text: "Protection de vos données" },
+  { icon: Headphones, text: "Une équipe à votre écoute" },
 ];
 
 export default function ConditionsPage() {
@@ -260,7 +272,7 @@ export default function ConditionsPage() {
                 CGU — <span className="bg-gradient-to-r from-fuchsia-300 to-pink-300 bg-clip-text text-transparent">SferaLuna</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
-                Ces conditions encadrent l’utilisation de SferaLuna, les règles de comportement, les abonnements, la sécurité et les responsabilités de chaque membre.
+                Ces conditions encadrent l’utilisation de SferaLuna, dans ses univers Women et 40+ : les règles de comportement, les abonnements, la sécurité et les responsabilités de chaque membre.
               </p>
               <p className="mt-3 text-sm text-white/60">Dernière mise à jour : {UPDATED}</p>
             </div>
@@ -282,7 +294,7 @@ export default function ConditionsPage() {
               <div>
                 <h2 className="font-bold text-white">À retenir</h2>
                 <p className="mt-0.5 text-sm text-white/70">
-                  Les CGU garantissent un espace sûr, respectueux et bienveillant pour toutes les membres. En utilisant SferaLuna, tu acceptes ces conditions.
+                  Les CGU garantissent un espace sûr, respectueux et bienveillant pour chaque membre, dans les deux univers. En utilisant SferaLuna, vous acceptez ces conditions.
                 </p>
               </div>
             </div>
@@ -304,7 +316,7 @@ export default function ConditionsPage() {
               <ListIcon className="h-5 w-5 text-fuchsia-300" />
               <div>
                 <h2 className="font-bold text-white">Sommaire</h2>
-                <p className="text-xs text-white/60">Accède directement à la section qui t’intéresse.</p>
+                <p className="text-xs text-white/60">Accédez directement à la section qui vous intéresse.</p>
               </div>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -374,7 +386,7 @@ export default function ConditionsPage() {
                 <ShieldCheck className="h-6 w-6 text-violet-100" />
               </span>
               <div>
-                <h2 className="font-bold text-white">Notre engagement pour ta sécurité</h2>
+                <h2 className="font-bold text-white">Notre engagement pour votre sécurité</h2>
                 <p className="mt-0.5 text-sm text-white/70">Des règles claires, une modération active et des outils pour garantir un espace de confiance.</p>
               </div>
             </div>
@@ -398,7 +410,7 @@ export default function ConditionsPage() {
               </span>
               <div>
                 <h2 className="text-lg font-bold text-white">Une question sur les CGU ?</h2>
-                <p className="text-sm text-white/70">Notre équipe est là pour t’accompagner.</p>
+                <p className="text-sm text-white/70">Notre équipe est là pour vous accompagner.</p>
               </div>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">

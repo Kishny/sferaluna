@@ -1,11 +1,11 @@
 {
   "name": "SferaLuna",
   "short_name": "SferaLuna",
-  "description": "Site de rencontres premium pour femmes — France",
+  "description": "Rencontres sincères en deux univers : SferaLuna Women et SferaLuna 40+",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#1a0b2e",
-  "theme_color": "#2d1b69",
+  "background_color": "#2f1029",
+  "theme_color": "#3a1634",
   "icons": [
     {
       "src": "/apple-touch-icon.png",
