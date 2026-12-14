@@ -9,7 +9,7 @@
  * puisse faire un lien direct vers l'onglet 40+.
  */
 
-import { useCallback, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "next/link";
 
 import { brandSerif } from "@/components/site/serif";
@@ -66,6 +66,10 @@ export function MaskIcon({ name, color, className = "h-5 w-5" }: { name: string;
 /** Onglet actif + mise à jour de ?univers= sans recharger la page. */
 export function useUniverseTab(initial: UniverseTab) {
   const [tab, setTab] = useState<UniverseTab>(initial);
+  // Navigation vers la même page avec un autre ?univers= (menu du header) : suit l'adresse.
+  useEffect(() => {
+    setTab(initial);
+  }, [initial]);
   const select = useCallback((next: UniverseTab) => {
     setTab(next);
     const url = new URL(window.location.href);
