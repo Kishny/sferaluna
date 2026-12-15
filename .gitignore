@@ -70,3 +70,6 @@ public/SferaLuna_Fonctionnalites_Assets_Individuels/*.png
 public/SferaLuna_Fonctionnalites_Assets_Individuels/02_photos/affinites-portraits-divers.webp
 # Originaux PNG des fonds (le site sert les versions .webp)
 public/images/*-bg.png
+
+# Sources PNG du kit 40+ (versions optimisées dans 40plus-accueil/)
+public/SferaLuna_Fonctionnalites_Assets_Individuels/40+/

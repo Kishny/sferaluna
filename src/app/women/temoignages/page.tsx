@@ -35,7 +35,7 @@ async function getApprovedTestimonials(): Promise<PublicTestimonial[]> {
   try {
     await connectDB();
 
-    const docs = await Testimonial.find({ status: "approved" })
+    const docs = await Testimonial.find({ status: "approved", universe: { $ne: "40plus" } })
       .sort({ featured: -1, createdAt: -1 })
       .limit(300)
       .select(

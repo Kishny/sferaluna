@@ -21,7 +21,7 @@ export async function GET() {
   try {
     await connectDB();
 
-    const docs = await Testimonial.find({ status: "approved" })
+    const docs = await Testimonial.find({ status: "approved", universe: { $ne: "40plus" } })
       .sort({ featured: -1, createdAt: -1 })
       .limit(30)
       .select(

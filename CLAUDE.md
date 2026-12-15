@@ -571,3 +571,5 @@ Architecture des pages publiques (14 déc. 2026)
 * Les réponses d'API gardent upgradeUrl "/tarifs" (contrat iOS), redirigé vers /women/tarifs.
 * Composants : src/components/features (shared, FeaturesPage, HowItWorksPage, FeaturesOverview, HowItWorksOverview, CommonHelp, FortyHelp).
 * Header : navigation contextuelle selon l'univers de la page ; l'univers actif du compte suit l'espace membre ouvert, pas la page publique consultée.
+* Accueil 40+ (/40plus, maquette « L’amour n’a pas d’âge ») : src/components/forty/Landing.tsx, images dans public/SferaLuna_Fonctionnalites_Assets_Individuels/40plus-accueil/. Pas de chiffres publics tant qu’il n’existe pas de données réelles.
+* Témoignages : champ universe ("women" par défaut, "40plus") sur Testimonial, réglable dans /admin. Les pages Women et GET /api/testimonials excluent les témoignages 40+ ; /40plus n’affiche que les témoignages 40+ validés (section masquée s’il n’y en a aucun).

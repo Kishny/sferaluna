@@ -565,6 +565,7 @@ export default function AdminPage() {
       showAvatar?: boolean;
       featured?: boolean;
       status: string;
+      universe?: "women" | "40plus";
       createdAt: string;
     }[]
   >([]);
@@ -1017,6 +1018,31 @@ export default function AdminPage() {
             prev.map((t) => (t._id === id ? { ...t, status: action } : t))
           );
         }
+      }
+    } catch {
+      // Silence volontaire.
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  /** Univers où le témoignage s'affiche (absent = Women). */
+  const handleTestimonialUniverse = async (id: string, universe: "women" | "40plus") => {
+    setActionLoading(id + "universe");
+
+    try {
+      const res = await fetch(`/api/admin/testimonials/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ universe }),
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        setTestimonials((prev) =>
+          prev.map((t) => (t._id === id ? { ...t, universe } : t))
+        );
       }
     } catch {
       // Silence volontaire.
@@ -2297,6 +2323,21 @@ export default function AdminPage() {
                             : "☆ Épingler"}
                       </button>
                     )}
+
+                    <button
+                      onClick={() =>
+                        handleTestimonialUniverse(t._id, t.universe === "40plus" ? "women" : "40plus")
+                      }
+                      disabled={actionLoading === t._id + "universe"}
+                      title="Univers où ce témoignage s'affiche"
+                      className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/70 transition hover:bg-white/10 disabled:opacity-50"
+                    >
+                      {actionLoading === t._id + "universe"
+                        ? "…"
+                        : t.universe === "40plus"
+                          ? "Univers : 40+ → Women"
+                          : "Univers : Women → 40+"}
+                    </button>
 
                     <button
                       onClick={() => handleTestimonialAction(t._id, "delete")}

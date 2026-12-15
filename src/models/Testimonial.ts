@@ -3,6 +3,8 @@
 import mongoose, { Schema, Document, Model, Types } from "mongoose";
 
 export type TestimonialStatus = "pending" | "approved" | "rejected";
+/** Univers où le témoignage s'affiche. Absent (anciens témoignages) = Women. */
+export type TestimonialUniverse = "women" | "40plus";
 
 export interface ITestimonial extends Document {
   userId: Types.ObjectId;
@@ -15,6 +17,7 @@ export interface ITestimonial extends Document {
   showAvatar: boolean; // consentement explicite pour afficher la photo
   featured: boolean; // mis en avant / épinglé par un admin
   status: TestimonialStatus;
+  universe: TestimonialUniverse;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -73,6 +76,12 @@ const TestimonialSchema = new Schema<ITestimonial>(
       type: String,
       enum: ["pending", "approved", "rejected"],
       default: "pending",
+    },
+    universe: {
+      type: String,
+      enum: ["women", "40plus"],
+      default: "women",
+      index: true,
     },
   },
   { timestamps: true }

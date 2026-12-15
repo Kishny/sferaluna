@@ -18,9 +18,10 @@ async function requireAdmin() {
  *
  * Permet de :
  * - changer le statut (approuver / rejeter / remettre en attente) ;
- * - épingler / désépingler le témoignage (featured).
+ * - épingler / désépingler le témoignage (featured) ;
+ * - choisir l'univers où il s'affiche (universe : "women" ou "40plus").
  *
- * Body accepté : { status? } et/ou { featured? }
+ * Body accepté : { status? }, { featured? } et/ou { universe? }
  */
 export async function PATCH(
   req: Request,
@@ -31,7 +32,7 @@ export async function PATCH(
 
   const { id } = await params;
   const body = await req.json().catch(() => ({}));
-  const { status, featured } = body ?? {};
+  const { status, featured, universe } = body ?? {};
 
   const update: Record<string, unknown> = {};
 
@@ -44,6 +45,13 @@ export async function PATCH(
 
   if (featured !== undefined) {
     update.featured = Boolean(featured);
+  }
+
+  if (universe !== undefined) {
+    if (!["women", "40plus"].includes(universe)) {
+      return NextResponse.json({ error: "Univers invalide." }, { status: 400 });
+    }
+    update.universe = universe;
   }
 
   if (Object.keys(update).length === 0) {
