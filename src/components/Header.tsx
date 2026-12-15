@@ -11,12 +11,12 @@
  * - Menus au clic (souris, tactile) et au clavier : Entrée/Espace ouvrent,
  *   Échap ferme et rend le focus au bouton, un clic extérieur ou la sortie
  *   du focus ferme. Aucun menu ne dépend du survol.
- * - Navigation contextuelle : sur /women/… et /40plus/…, les menus
- *   Fonctionnalités et Comment ça marche proposent d'abord la page de cet
- *   univers (marquée « Univers consulté »), puis l'autre univers et la vue
- *   d'ensemble. Sur les pages communes, la vue d'ensemble d'abord. Aucune
- *   redirection automatique. « Nos univers » présente toujours les deux
- *   univers et signale celui qui est consulté.
+ * - Navigation contextuelle : Fonctionnalités et Comment ça marche sont des
+ *   liens directs (sans menu) vers la page de l'univers consulté
+ *   (/women/… ou /40plus/…, espaces membres compris) ; sur les pages
+ *   communes, vers la vue d'ensemble (/fonctionnalites, /comment-ca-marche),
+ *   qui donne accès aux deux univers. « Nos univers » est le seul menu qui
+ *   présente les deux univers côte à côte, et signale celui qui est consulté.
  * - Univers consulté ≠ univers actif du compte. L'univers actif est celui de
  *   l'espace membre où l'on se trouve (/40plus/app… → 40+, /mon-compte,
  *   /explorer… → Women), sinon le dernier espace utilisé (mémorisé sur cet
@@ -114,31 +114,17 @@ const FORTY_MORE: NavLink[] = [
   { href: '/40plus/securite', label: 'Sécurité' },
 ];
 
-type ContextKey = UniverseId | 'overview';
-
-/** Fonctionnalités : vue d'ensemble commune + une page par univers. */
-const FEATURE_LINKS: Record<ContextKey, NavLink> = {
-  overview: { href: '/fonctionnalites', label: 'Vue d’ensemble', text: 'Les deux univers en un coup d’œil' },
-  women: { href: '/women/fonctionnalites', label: 'Fonctionnalités Women', text: 'Explorer, Affinités de la semaine, Messages, LunaGather, VibeSphere…' },
-  '40plus': { href: '/40plus/fonctionnalites', label: 'Fonctionnalités 40+', text: 'Profil, vérification, confidentialité ; le reste en préparation' },
+/** Adresse des liens directs selon l'univers consulté (null : page commune). */
+const FEATURES_HREF: Record<UniverseId | 'portal', string> = {
+  portal: '/fonctionnalites',
+  women: '/women/fonctionnalites',
+  '40plus': '/40plus/fonctionnalites',
 };
-
-/** Comment ça marche : fonctionnement général + un parcours par univers. */
-const HOW_LINKS: Record<ContextKey, NavLink> = {
-  overview: { href: '/comment-ca-marche', label: 'Fonctionnement général', text: 'Un compte, deux univers, un profil dans chacun' },
-  women: { href: '/women/comment-ca-marche', label: 'Comment ça marche — Women', text: 'Cinq étapes, du compte à la rencontre' },
-  '40plus': { href: '/40plus/comment-ca-marche', label: 'Comment ça marche — 40+', text: 'Compte, vérification d’identité, profil' },
+const HOW_HREF: Record<UniverseId | 'portal', string> = {
+  portal: '/comment-ca-marche',
+  women: '/women/comment-ca-marche',
+  '40plus': '/40plus/comment-ca-marche',
 };
-
-/**
- * Ordre des liens d'un menu selon l'univers de la page : cet univers
- * d'abord, puis l'autre, puis la vue d'ensemble ; sur une page commune,
- * la vue d'ensemble d'abord. Aucun lien n'est retiré.
- */
-function contextual(links: Record<ContextKey, NavLink>, page: UniverseId | null) {
-  const order: ContextKey[] = page === 'women' ? ['women', '40plus', 'overview'] : page === '40plus' ? ['40plus', 'women', 'overview'] : ['overview', 'women', '40plus'];
-  return order.map((key) => ({ key, link: links[key], tone: key === 'overview' ? undefined : (key as UniverseId), current: key === page }));
-}
 
 const ABOUT_LINKS: NavLink[] = [
   { href: '/histoire', label: 'Notre histoire' },
@@ -157,15 +143,19 @@ function pageUniverseOf(p: string): UniverseId | null {
 const isFeatures = (p: string) => p === '/fonctionnalites' || p === '/women/fonctionnalites' || p === '/40plus/fonctionnalites';
 const isHow = (p: string) => p === '/comment-ca-marche' || p === '/women/comment-ca-marche' || p === '/40plus/comment-ca-marche';
 
-const MENUS: { id: MenuId; label: string; match: (p: string) => boolean }[] = [
+/**
+ * Entrées de la barre : menus (Nos univers, À propos) et liens directs
+ * (Fonctionnalités, Comment ça marche), dont l'adresse suit l'univers.
+ */
+const MENUS: { id: MenuId; label: string; match: (p: string) => boolean; href?: Record<UniverseId | 'portal', string> }[] = [
   {
     id: 'univers',
     label: 'Nos univers',
     match: (p) =>
       pageUniverseOf(p) !== null && !isFeatures(p) && !isHow(p) && !p.startsWith('/40plus/app') && !p.startsWith('/40plus/inscription'),
   },
-  { id: 'features', label: 'Fonctionnalités', match: isFeatures },
-  { id: 'how', label: 'Comment ça marche', match: isHow },
+  { id: 'features', label: 'Fonctionnalités', match: isFeatures, href: FEATURES_HREF },
+  { id: 'how', label: 'Comment ça marche', match: isHow, href: HOW_HREF },
   { id: 'about', label: 'À propos', match: (p) => ['/histoire', '/valeurs', '/equipe', '/contact'].some((r) => p.startsWith(r)) },
 ];
 
@@ -357,6 +347,37 @@ function MobileSection({ icon: Icon, title, children }: { icon: LucideIcon; titl
   );
 }
 
+/** Lien direct du menu mobile, à la même taille qu'une rubrique dépliable. */
+function MobileLink({
+  icon: Icon,
+  label,
+  href,
+  pathname,
+  onNavigate,
+}: {
+  icon: LucideIcon;
+  label: string;
+  href: string;
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const current = pathname === href;
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      aria-current={current ? 'page' : undefined}
+      className={`flex h-[52px] items-center gap-3 rounded-2xl border bg-[#1B092E] px-4 text-[16px] font-semibold text-[#F7EAF2] ${
+        current ? 'border-[#E8BF90]/60' : 'border-[#C08FB8]/25'
+      } ${FOCUS}`}
+    >
+      <Icon className="h-5 w-5 text-[#DEA5E1]" strokeWidth={1.7} aria-hidden />
+      <span className="flex-1">{label}</span>
+      <ArrowRight className="h-4 w-4 text-[#C08FB8]" aria-hidden />
+    </Link>
+  );
+}
+
 /* ───────────────────────── Header ───────────────────────── */
 
 export default function Header() {
@@ -402,6 +423,8 @@ export default function Header() {
 
   /** Univers de la page consultée (sert à la navigation, pas au compte). */
   const pageUniverse = pageUniverseOf(pathname);
+  /** Univers des liens directs : page consultée, sinon espace membre ouvert. */
+  const navKey: UniverseId | 'portal' = pageUniverse ?? memberSpaceOf(pathname) ?? 'portal';
 
   /**
    * Univers actif du compte : l'espace membre ouvert, sinon le dernier
@@ -671,6 +694,22 @@ export default function Header() {
                 {MENUS.map((menu) => {
                   const open = openMenu === menu.id;
                   const current = menu.match(pathname);
+                  if (menu.href) {
+                    const href = menu.href[navKey];
+                    return (
+                      <li key={menu.id} className="relative">
+                        <Link
+                          href={href}
+                          onClick={closeAll}
+                          aria-current={pathname === href ? 'page' : undefined}
+                          className={`relative flex h-11 items-center whitespace-nowrap rounded-lg text-[16px] font-medium text-[#F7EAF2] transition hover:text-white ${FOCUS}`}
+                        >
+                          {menu.label}
+                          {current && <span className="absolute -bottom-[9px] left-0 right-0 h-[3px] rounded-full bg-[#E8BF90]/60" aria-hidden />}
+                        </Link>
+                      </li>
+                    );
+                  }
                   return (
                     <li key={menu.id} className={menu.id === 'univers' ? 'static' : 'relative'}>
                       <button
@@ -705,16 +744,8 @@ export default function Header() {
                             animate={{ opacity: 1, y: 0, x: '-50%' }}
                             exit={{ opacity: 0, y: -6, x: '-50%' }}
                             transition={{ duration: 0.16 }}
-                            className={`${PANEL} absolute left-1/2 top-[calc(100%+20px)] z-10 p-2 ${menu.id === 'about' ? 'w-64' : 'w-[380px]'}`}
+                            className={`${PANEL} absolute left-1/2 top-[calc(100%+20px)] z-10 p-2 w-64`}
                           >
-                            {menu.id === 'features' &&
-                              contextual(FEATURE_LINKS, pageUniverse).map((r) => (
-                                <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
-                              ))}
-                            {menu.id === 'how' &&
-                              contextual(HOW_LINKS, pageUniverse).map((r) => (
-                                <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
-                              ))}
                             {menu.id === 'about' && ABOUT_LINKS.map((l) => <DropdownRow key={l.href} link={l} onNavigate={closeAll} />)}
                           </motion.div>
                         )}
@@ -1068,16 +1099,8 @@ export default function Header() {
                     </div>
                   ))}
                 </MobileSection>
-                <MobileSection icon={Sparkles} title="Fonctionnalités">
-                  {contextual(FEATURE_LINKS, pageUniverse).map((r) => (
-                    <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
-                  ))}
-                </MobileSection>
-                <MobileSection icon={MessagesSquare} title="Comment ça marche">
-                  {contextual(HOW_LINKS, pageUniverse).map((r) => (
-                    <DropdownRow key={r.key} link={r.link} tone={r.tone} current={r.current} onNavigate={closeAll} />
-                  ))}
-                </MobileSection>
+                <MobileLink icon={Sparkles} label="Fonctionnalités" href={FEATURES_HREF[navKey]} pathname={pathname} onNavigate={closeAll} />
+                <MobileLink icon={MessagesSquare} label="Comment ça marche" href={HOW_HREF[navKey]} pathname={pathname} onNavigate={closeAll} />
                 <MobileSection icon={Info} title="À propos">
                   {ABOUT_LINKS.map((l) => (
                     <DropdownRow key={l.href} link={l} onNavigate={closeAll} />
