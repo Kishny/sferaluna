@@ -632,6 +632,8 @@ function MonCompteContent() {
 
   const [pageError, setPageError] = useState("");
   const [paymentSuccess, setPaymentSuccess] = useState(false);
+  /** Retour de /paiement après un changement de formule (même abonnement Stripe). */
+  const [planChanged, setPlanChanged] = useState(false);
 
   /**
    * Nombre total de notifications non lues (messages + matches + visites).
@@ -817,6 +819,14 @@ function MonCompteContent() {
    */
   useEffect(() => {
     const payment = searchParams.get("payment");
+
+    if (status === "authenticated" && searchParams.get("plan") === "changed") {
+      setPlanChanged(true);
+      fetchProfile();
+      setActiveTab("premium");
+      const changedTimer = window.setTimeout(() => setPlanChanged(false), 6000);
+      return () => window.clearTimeout(changedTimer);
+    }
 
     if (status === "authenticated" && payment === "success") {
       setPaymentSuccess(true);
@@ -1156,6 +1166,24 @@ function MonCompteContent() {
             onLogout={handleLogout}
             onOpenMenu={() => setMenuOpen(true)}
           />
+
+          {/* Changement de formule */}
+          <AnimatePresence>
+            {planChanged && (
+              <motion.div
+                initial={{ opacity: 0, y: -16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                role="status"
+                className="mt-5 rounded-2xl border border-green-400/30 bg-green-500/15 px-4 py-3 sm:px-5 sm:py-4"
+              >
+                <p className="text-sm font-bold text-green-100 sm:text-base">Votre formule a été changée.</p>
+                <p className="text-xs text-green-200/80 sm:text-sm">
+                  La différence est ajustée au prorata sur votre prochaine facture.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Paiement success */}
           <AnimatePresence>

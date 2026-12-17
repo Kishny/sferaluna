@@ -239,6 +239,24 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Déjà abonnée par Stripe : un nouveau Checkout créerait un second
+    // abonnement facturé et couperait l'accès en cours (user.isPremium = false
+    // plus bas). Le changement de formule passe par /api/stripe/change-plan.
+    if (
+      user.stripeSubscriptionId &&
+      ["active", "trialing", "past_due"].includes(user.subscriptionStatus)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Vous avez déjà un abonnement en cours : changez de formule depuis la page des offres, sans repasser par le paiement.",
+          code: "STRIPE_SUBSCRIPTION_ACTIVE",
+        },
+        { status: 409 }
+      );
+    }
+
     // ─────────────────────────────────────────────
     // 6. Créer ou réutiliser le customer Stripe
     // ─────────────────────────────────────────────

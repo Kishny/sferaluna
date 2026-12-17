@@ -66,7 +66,11 @@ function PaiementContent() {
   const cancelled = params.get("payment") === "cancelled";
   const { plan: currentPlan, isPremium } = usePremium();
 
-  const [selected, setSelected] = useState<PaidPlanId>("premium-monthly");
+  // ?plan=… (lien « Choisir … » de /women/tarifs) présélectionne l'offre.
+  const requested = params.get("plan");
+  const [selected, setSelected] = useState<PaidPlanId>(
+    PAID_PLANS.some((p) => p.id === requested) ? (requested as PaidPlanId) : "premium-monthly"
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [waiver, setWaiver] = useState(false);
@@ -75,6 +79,8 @@ function PaiementContent() {
   const style = STYLE[offer.id];
   const OfferIcon = style.icon;
   const isCurrent = isPremium && currentPlan === offer.id;
+  /** Abonnée à une formule payante : on change de formule au lieu de payer à nouveau. */
+  const hasPaidPlan = isPremium && Boolean(currentPlan) && currentPlan !== "free";
 
   const pay = async () => {
     if (loading || isCurrent) return;
@@ -86,6 +92,25 @@ function PaiementContent() {
     setLoading(true);
     setError("");
     try {
+      // Déjà abonnée : changement de formule sur le même abonnement Stripe
+      // (prorata), jamais un second abonnement.
+      if (hasPaidPlan) {
+        const change = await fetch("/api/stripe/change-plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ plan: selected }),
+        });
+        const result = await change.json().catch(() => null);
+        if (change.ok && result?.success) {
+          window.location.href = "/mon-compte?tab=premium&plan=changed";
+          return;
+        }
+        if (result?.code !== "NO_ACTIVE_SUBSCRIPTION") {
+          setError(result?.error || "Le changement de formule n’a pas abouti. Réessayez dans un instant.");
+          return;
+        }
+      }
+
       const res = await fetch("/api/stripe/create-checkout-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -301,11 +326,24 @@ function PaiementContent() {
                 className="mt-5 flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-fuchsia-500 to-pink-500 text-base font-semibold shadow-[0_16px_40px_-16px_rgba(236,72,153,0.95)] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
-                {isCurrent ? "C’est déjà votre offre" : loading ? "Redirection vers Stripe…" : "Payer avec Stripe"}
+                {isCurrent
+                  ? "C’est déjà votre offre"
+                  : hasPaidPlan
+                    ? loading
+                      ? "Changement en cours…"
+                      : `Passer à ${offer.name}`
+                    : loading
+                      ? "Redirection vers Stripe…"
+                      : "Payer avec Stripe"}
               </button>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-white/60">
                 <Lock className="h-3.5 w-3.5" /> Paiement 100 % sécurisé par Stripe · sans engagement
               </p>
+              {hasPaidPlan && !isCurrent && (
+                <p className="mt-2 text-center text-xs leading-relaxed text-white/65">
+                  Votre abonnement actuel passe à {offer.name} immédiatement. La différence est ajustée au prorata sur votre prochaine facture.
+                </p>
+              )}
             </div>
 
             <div className="mt-4 rounded-3xl border border-violet-300/[0.14] bg-[#1b0d38]/75 p-5 backdrop-blur-xl">
