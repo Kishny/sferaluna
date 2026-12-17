@@ -9,7 +9,7 @@ import { Cormorant_Garamond } from "next/font/google";
  */
 export const brandSerif = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   style: ["normal", "italic"],
   display: "swap",
 });
