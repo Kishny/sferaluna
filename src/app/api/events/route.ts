@@ -7,6 +7,7 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { LunaEvent } from "@/models/LunaEvent";
 import mongoose from "mongoose";
+import { canJoinEvents } from "@/lib/events-access";
 
 /** GET /api/events — Liste des événements publiés */
 export async function GET(req: NextRequest) {
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
 
     const currentUser = await User.findOne({ email: session.user.email.toLowerCase() })
-      .select("_id")
+      .select("_id plan isPremium role")
       .lean();
     if (!currentUser) {
       return NextResponse.json({ success: false, error: "Utilisateur introuvable." }, { status: 404 });
@@ -86,7 +87,8 @@ export async function GET(req: NextRequest) {
       upcoming: events.filter((e) => e.date >= now).length,
     };
 
-    return NextResponse.json({ success: true, events: enriched, stats });
+    // canRegister : champ ajouté (le reste de la réponse ne change pas).
+    return NextResponse.json({ success: true, events: enriched, stats, canRegister: canJoinEvents(currentUser) });
   } catch (err) {
     console.error("GET /api/events :", err);
     return NextResponse.json({ success: false, error: "Erreur serveur." }, { status: 500 });

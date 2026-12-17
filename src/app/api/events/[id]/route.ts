@@ -7,8 +7,12 @@ import { connectDB } from "@/lib/db";
 import { User } from "@/models/User";
 import { LunaEvent } from "@/models/LunaEvent";
 import mongoose from "mongoose";
+import { canJoinEvents } from "@/lib/events-access";
 
-/** POST /api/events/[id] — S'inscrire ou se désinscrire d'un événement */
+/**
+ * POST /api/events/[id] — S'inscrire ou se désinscrire d'un événement.
+ * Inscription : formule incluant les événements (403 EVENTS_PLAN_REQUIRED sinon).
+ */
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -22,7 +26,7 @@ export async function POST(
     await connectDB();
 
     const currentUser = await User.findOne({ email: session.user.email.toLowerCase() })
-      .select("_id")
+      .select("_id plan isPremium role")
       .lean();
     if (!currentUser) {
       return NextResponse.json({ success: false, error: "Utilisateur introuvable." }, { status: 404 });
@@ -43,6 +47,18 @@ export async function POST(
     const isRegistered = attendeeIndex !== -1;
 
     if (!isRegistered) {
+      // Inscription réservée aux formules qui incluent les événements
+      // (Essentiel, Premium, Elite). La désinscription reste toujours possible.
+      if (!canJoinEvents(currentUser)) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "Les événements LunaGather sont réservés aux formules Essentiel, Premium et Elite.",
+            code: "EVENTS_PLAN_REQUIRED",
+          },
+          { status: 403 }
+        );
+      }
       // Inscription — vérifier que l'événement n'est pas complet
       if (event.attendees.length >= event.maxAttendees) {
         return NextResponse.json(
