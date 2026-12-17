@@ -100,7 +100,8 @@ export const COMPARISON: { feature: string; values: [string, string, string, str
   { feature: "Likes", values: ["5 / jour", "Illimités", "Illimités", "Illimités"] },
   { feature: "Messages", values: ["10 / jour", "Illimités", "Illimités", "Illimités"] },
   { feature: "Affinités de la semaine", values: ["—", "Chaque semaine", "Chaque semaine", "Chaque semaine"] },
-  { feature: "LunaGather", values: ["Événements gratuits", "Exclusifs", "Exclusifs", "VIP"] },
+  // Gratuit : pas d’accès aux événements (features.eventsAccess = false).
+  { feature: "LunaGather", values: ["—", "Exclusifs", "Exclusifs", "VIP"] },
   { feature: "VibePlanner", values: ["—", "3 / mois", "Illimité", "Illimité"] },
   { feature: "Mode Fantôme & visiteuses", values: ["—", "—", "✓", "✓"] },
   { feature: "Accompagnement", values: ["Formulaire", "Support 5j/7", "Support 7j/7", "Coaching VibeMentor"] },

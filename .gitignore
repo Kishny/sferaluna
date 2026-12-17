@@ -73,3 +73,6 @@ public/images/*-bg.png
 
 # Sources PNG du kit 40+ (versions optimisées dans 40plus-accueil/)
 public/SferaLuna_Fonctionnalites_Assets_Individuels/40+/
+
+# Kit source « Women Tarifs » (versions utilisées dans women-tarifs/)
+public/SferaLuna_Fonctionnalites_Assets_Individuels/SferaLuna_Women_Tarifs_Assets_Individuels/
